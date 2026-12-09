@@ -27,10 +27,14 @@ MAX_FAILS_IN_ROW = 3   # stop after this many errors in a row
 sys.path.insert(0, STOCKBOT_DIR)
 sys.path.insert(0, str(BASE_DIR))
 
+if not (Path(STOCKBOT_DIR) / "generate.py").is_file():
+    sys.exit(f"generate.py was not found in {STOCKBOT_DIR}\n"
+             "If your stockbot folder is somewhere else, change the STOCKBOT_DIR line at the top of auto.py.")
 try:
     from generate import generate, SIZES
-except ImportError:
-    sys.exit(f"generate.py was not found in {STOCKBOT_DIR}")
+except ImportError as exc:
+    sys.exit(f"generate.py was found but could not be loaded: {exc}\n"
+             "If the message mentions 'requests', run:  pip install requests")
 import promptgen
 
 SIZE_FOR_KIND = {"phone": SIZES["P"], "desktop": SIZES["L"]}
