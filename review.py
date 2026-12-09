@@ -11,6 +11,11 @@ This tool shows them in your browser with Approve / Reject buttons.
   Reject  -> image moves to  rejected\\  (never published)
   Publish -> runs build.py, then git add / commit / push
 
+The "Published" tab lists images already on the website. There you can
+Rename an image (changes its title and link) or Remove it from the site.
+Removed images go to  removed\\  and can be put back by hand.
+Press "Publish" afterwards to update the live site.
+
 Nothing goes live until you press "Publish approved".
 
 Run:   python review.py
@@ -19,6 +24,7 @@ Needs: Python 3, Pillow (pip install pillow), Git (only for the Publish button)
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -41,8 +47,9 @@ EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 PENDING = BASE_DIR / "pending"
 REJECTED = BASE_DIR / "rejected"
+REMOVED = BASE_DIR / "removed"
 CACHE = BASE_DIR / ".cache"
-IGNORE_LINES = ["originals/", "pending/", "rejected/", ".cache/", "bot_data/", "__pycache__/"]
+IGNORE_LINES = ["originals/", "pending/", "rejected/", "removed/", ".cache/", "bot_data/", "__pycache__/"]
 
 state = {"approved_waiting": 0, "publishing": False}
 lock = threading.Lock()
@@ -63,16 +70,51 @@ def list_pending():
     return items
 
 
-def resolve(item_id):
-    """Turn an id like nature/phone/x.png into a safe path inside PENDING."""
+def resolve_in(base, item_id):
+    """Turn an id like nature/phone/x.png into a safe path inside `base`."""
     parts = item_id.split("/")
     if len(parts) != 3:
         return None
     cat, kind, name = parts
     if cat not in CATEGORIES or kind not in KINDS or name in ("", ".", "..") or "\\" in name:
         return None
-    path = PENDING / cat / kind / name
+    path = base / cat / kind / name
     return path if path.is_file() else None
+
+
+def resolve(item_id):
+    return resolve_in(PENDING, item_id)
+
+
+def resolve_pub(item_id):
+    return resolve_in(SITE_DIR / "originals", item_id)
+
+
+def slugify(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def list_published():
+    items = []
+    for cat in CATEGORIES:
+        for kind in KINDS:
+            folder = SITE_DIR / "originals" / cat / kind
+            if not folder.is_dir():
+                continue
+            files = [p for p in folder.iterdir() if p.suffix.lower() in EXTS]
+            files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            for p in files:
+                items.append({"id": f"{cat}/{kind}/{p.name}", "cat": cat, "kind": kind, "name": p.name})
+    return items
+
+
+def pub_preview(path):
+    """Use the small web thumbnail of a published image when it exists."""
+    cat, kind = path.parent.parent.name, path.parent.name
+    thumb = SITE_DIR / "public" / "img" / cat / kind / f"{slugify(path.stem)}-thumb.webp"
+    if thumb.is_file():
+        return thumb.read_bytes(), "image/webp"
+    return make_preview(path), "image/jpeg"
 
 
 def unique_path(folder, name):
@@ -117,6 +159,35 @@ def reject(item_id):
     dest = unique_path(REJECTED / cat / kind, path.name)
     shutil.move(str(path), str(dest))
     return True, "rejected"
+
+
+def remove_published(item_id):
+    path = resolve_pub(item_id)
+    if not path:
+        return False, "Image not found"
+    cat, kind, _ = item_id.split("/")
+    dest = unique_path(REMOVED / cat / kind, path.name)
+    shutil.move(str(path), str(dest))
+    with lock:
+        state["approved_waiting"] += 1
+    return True, "removed"
+
+
+def rename_published(item_id, new_name):
+    path = resolve_pub(item_id)
+    if not path:
+        return False, "Image not found"
+    new_stem = slugify(os.path.splitext(new_name.strip())[0])
+    if not new_stem:
+        return False, "Please type a name using letters or numbers."
+    dest = path.with_name(new_stem + path.suffix.lower())
+    if dest.exists() and dest != path:
+        return False, "Another image already has that name."
+    if dest != path:
+        path.rename(dest)
+        with lock:
+            state["approved_waiting"] += 1
+    return True, dest.name
 
 
 def run(cmd, log):
@@ -171,11 +242,12 @@ PAGE = """<!doctype html>
 <title>PhotoHouse review</title>
 <style>
 body{margin:0;background:#10151f;color:#e9edf4;font:16px/1.5 system-ui,Segoe UI,sans-serif}
-header{position:sticky;top:0;background:#171e2b;border-bottom:1px solid #273044;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;z-index:5}
+header{position:sticky;top:0;background:#171e2b;border-bottom:1px solid #273044;padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
 h1{font-size:1.1rem;margin:0 12px 0 0}
 button{font:inherit;border:0;border-radius:6px;padding:9px 16px;cursor:pointer;font-weight:600}
 button:disabled{opacity:.5;cursor:default}
-.ok{background:#5fb98b;color:#06210f}.no{background:#d9605a;color:#2a0a08}.pub{background:#8fc9c2;color:#0c1a18}
+.ok{background:#5fb98b;color:#06210f}.no{background:#d9605a;color:#2a0a08}.pub{background:#8fc9c2;color:#0c1a18}.tab{background:#232c3d;color:#e9edf4}.tab.on{background:#e9edf4;color:#10151f}.edit{background:#e0b85c;color:#2a1d00}
+#waiting{color:#e0b85c}
 main{padding:20px}
 h2{font-size:1rem;color:#93a0b5;margin:28px 0 12px}
 .grid{display:flex;flex-wrap:wrap;gap:16px}
@@ -190,56 +262,84 @@ pre{background:#0b0f16;padding:12px;border-radius:6px;white-space:pre-wrap;max-h
 #zoom img{max-width:96vw;max-height:96vh}
 </style></head><body>
 <header>
-<h1>PhotoHouse review</h1>
-<span id="count"></span><span id="waiting"></span>
-<button class="pub" id="pubbtn">Publish approved</button>
+<h1>PhotoHouse</h1>
+<button class="tab on" id="tabReview">Review</button>
+<button class="tab" id="tabPub">Published</button>
+<span id="waiting"></span>
+<button class="pub" id="pubbtn">Publish changes</button>
 </header>
 <main>
 <pre id="log"></pre>
-<p id="empty">No images waiting. New images appear here when they are placed in the pending folder. Refresh the page to check.</p>
+<p id="empty"></p>
 <div id="lists"></div>
 </main>
 <div id="zoom"><img alt=""></div>
 <script>
 const $=s=>document.querySelector(s);
-let data={items:[],waiting:0};
+let view='review', data={items:[],waiting:0}, pubItems=[];
 async function load(){
-  data=await (await fetch('/api/list')).json(); render();
+  data=await (await fetch('/api/list')).json();
+  pubItems=(await (await fetch('/api/published')).json()).items;
+  render();
 }
+function groupBy(items){const g={};items.forEach(i=>{(g[i.cat+' / '+i.kind]=g[i.cat+' / '+i.kind]||[]).push(i)});return g;}
+function btn(cls,text,fn){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;return b;}
 function render(){
-  $('#count').textContent=data.items.length+' waiting for review';
-  $('#waiting').textContent=data.waiting+' approved, not published yet';
-  $('#empty').style.display=data.items.length?'none':'block';
-  const groups={};
-  data.items.forEach(i=>{(groups[i.cat+' / '+i.kind]=groups[i.cat+' / '+i.kind]||[]).push(i)});
+  $('#tabReview').textContent='Review ('+data.items.length+')';
+  $('#tabPub').textContent='Published ('+pubItems.length+')';
+  $('#tabReview').className='tab'+(view==='review'?' on':'');
+  $('#tabPub').className='tab'+(view==='pub'?' on':'');
+  $('#waiting').textContent=data.waiting?data.waiting+' change(s) not published yet':'';
+  const list=view==='review'?data.items:pubItems;
+  $('#empty').style.display=list.length?'none':'block';
+  $('#empty').textContent=view==='review'?'No images waiting. New images appear here when they are placed in the pending folder. Refresh the page to check.':'No published images yet.';
   const root=$('#lists'); root.innerHTML='';
+  const groups=groupBy(list);
   Object.keys(groups).forEach(g=>{
     const h=document.createElement('h2'); h.textContent=g; root.appendChild(h);
     const box=document.createElement('div'); box.className='grid'; root.appendChild(box);
     groups[g].forEach(i=>{
       const c=document.createElement('div'); c.className='card '+i.kind;
-      const img=document.createElement('img'); img.loading='lazy'; img.src='/preview?id='+encodeURIComponent(i.id);
-      img.onclick=()=>{$('#zoom img').src='/preview?id='+encodeURIComponent(i.id);$('#zoom').style.display='flex'};
+      const src='/preview?'+(view==='pub'?'src=pub&':'')+'id='+encodeURIComponent(i.id);
+      const img=document.createElement('img'); img.loading='lazy'; img.src=src;
+      img.onclick=()=>{$('#zoom img').src=src;$('#zoom').style.display='flex'};
       const p=document.createElement('p'); p.textContent=i.name;
       const row=document.createElement('div'); row.className='row';
-      const a=document.createElement('button'); a.className='ok'; a.textContent='Approve';
-      const r=document.createElement('button'); r.className='no'; r.textContent='Reject';
-      a.onclick=()=>act('approve',i,c); r.onclick=()=>act('reject',i,c);
-      row.append(a,r); c.append(img,p,row); box.appendChild(c);
+      if(view==='review'){
+        row.append(btn('ok','Approve',()=>act('approve',i,c)),btn('no','Reject',()=>act('reject',i,c)));
+      } else {
+        row.append(btn('edit','Rename',()=>rename(i)),btn('no','Remove',()=>removePub(i,c)));
+      }
+      c.append(img,p,row); box.appendChild(c);
     });
   });
 }
+async function post(url,body){return await (await fetch(url,{method:'POST',body:JSON.stringify(body)})).json();}
 async function act(kind,item,card){
   card.querySelectorAll('button').forEach(b=>b.disabled=true);
-  const res=await (await fetch('/api/'+kind,{method:'POST',body:JSON.stringify({id:item.id})})).json();
-  if(res.ok){ data.items=data.items.filter(x=>x.id!==item.id); if(kind==='approve')data.waiting++; render(); }
+  const res=await post('/api/'+kind,{id:item.id});
+  if(res.ok){ data.items=data.items.filter(x=>x.id!==item.id); if(kind==='approve')data.waiting++; load(); }
   else { alert(res.message); card.querySelectorAll('button').forEach(b=>b.disabled=false); }
 }
+async function rename(item){
+  const stem=item.name.replace(/\\.[^.]+$/,'');
+  const nn=prompt('New name (English letters, numbers and hyphens). The title and link of the page change too.',stem);
+  if(!nn||nn===stem)return;
+  const res=await post('/api/rename',{id:item.id,new_name:nn});
+  if(res.ok){data.waiting++;load();}else alert(res.message);
+}
+async function removePub(item,card){
+  if(!confirm('Remove "'+item.name+'" from the website?\\nThe file moves to the removed folder. The site changes after you press Publish changes.'))return;
+  const res=await post('/api/remove',{id:item.id});
+  if(res.ok){data.waiting++;load();}else alert(res.message);
+}
+$('#tabReview').onclick=()=>{view='review';render();};
+$('#tabPub').onclick=()=>{view='pub';render();};
 $('#pubbtn').onclick=async()=>{
   const b=$('#pubbtn'); b.disabled=true; b.textContent='Publishing...';
   const log=$('#log'); log.style.display='block'; log.textContent='Working, please wait...';
-  const res=await (await fetch('/api/publish',{method:'POST',body:'{}'})).json();
-  log.textContent=res.message; b.disabled=false; b.textContent='Publish approved';
+  const res=await post('/api/publish',{});
+  log.textContent=res.message; b.disabled=false; b.textContent='Publish changes';
   if(res.ok){data.waiting=0;render();}
 };
 $('#zoom').onclick=()=>{$('#zoom').style.display='none'};
@@ -274,14 +374,22 @@ class Handler(BaseHTTPRequestHandler):
             with lock:
                 waiting = state["approved_waiting"]
             self.send_json({"items": list_pending(), "waiting": waiting})
+        elif url.path == "/api/published":
+            self.send_json({"items": list_published()})
         elif url.path == "/preview":
-            item_id = parse_qs(url.query).get("id", [""])[0]
-            path = resolve(item_id)
+            query = parse_qs(url.query)
+            item_id = query.get("id", [""])[0]
+            published = query.get("src", [""])[0] == "pub"
+            path = resolve_pub(item_id) if published else resolve(item_id)
             if not path:
                 self.send(404, "Not found", "text/plain")
             else:
                 try:
-                    self.send(200, make_preview(path), "image/jpeg")
+                    if published:
+                        body, ctype = pub_preview(path)
+                        self.send(200, body, ctype)
+                    else:
+                        self.send(200, make_preview(path), "image/jpeg")
                 except Exception as exc:  # unreadable image
                     self.send(500, str(exc), "text/plain")
         else:
@@ -297,6 +405,10 @@ class Handler(BaseHTTPRequestHandler):
             ok, msg = approve(str(data.get("id", "")))
         elif self.path == "/api/reject":
             ok, msg = reject(str(data.get("id", "")))
+        elif self.path == "/api/remove":
+            ok, msg = remove_published(str(data.get("id", "")))
+        elif self.path == "/api/rename":
+            ok, msg = rename_published(str(data.get("id", "")), str(data.get("new_name", "")))
         elif self.path == "/api/publish":
             ok, msg = publish()
         else:

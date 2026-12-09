@@ -11,6 +11,7 @@ Usage (inside the photohouse folder):
 Needs Python 3 and Pillow:   pip install pillow
 """
 import html
+import json
 import re
 import shutil
 from datetime import date
@@ -21,12 +22,31 @@ from PIL import Image, ImageOps
 # ----------------------------------------------------------------- settings
 SITE_NAME = "PhotoHouse"
 SITE_URL = "https://photohouse.cc"
-CONTACT_EMAIL = "shyamdinds@gmail.com"  # change this to your real email
+CONTACT_EMAIL = "shyamdinda@gmail.com"  # change this to your real email
+# After Google AdSense approves the site, put your publisher id here, like "ca-pub-1234567890123456".
+# build.py then adds the AdSense code to every page and creates ads.txt. Leave empty until then.
+ADSENSE_ID = ""
 
 CATEGORIES = {
     "nature": ("Nature", "Mountains, forests, oceans and weather, painted by AI."),
     "space": ("Space", "Nebulae, planets and night skies, painted by AI."),
 }
+CATEGORY_TEXT = {
+    "nature": (
+        "Our nature wallpapers bring the outdoors to your screen: quiet pine forests in morning fog, "
+        "alpine lakes that mirror the mountains, waterfalls, coastlines, deserts and wide green valleys. "
+        "Every picture is created with AI image tools, then sized for modern phones and desktop monitors. "
+        "Phone wallpapers use a tall 9:16 shape, and desktop wallpapers use a wide 16:9 shape, so they fit "
+        "your screen without ugly cropping. Pick a scene that matches your mood, tap download and set it as your background."
+    ),
+    "space": (
+        "Our space wallpapers show nebulae, ringed planets, galaxies, comets and star-filled night skies. "
+        "The images are created with AI image tools and imagine how the universe could look, with deep colors "
+        "that look especially good on dark mode and OLED phone screens. Phone wallpapers use a tall 9:16 shape "
+        "and desktop wallpapers use a wide 16:9 shape. All downloads are free for personal use."
+    ),
+}
+
 KINDS = {
     "phone": {"label": "Phone", "thumb": 360, "preview": 900},
     "desktop": {"label": "Desktop", "thumb": 640, "preview": 1600},
@@ -157,13 +177,41 @@ def collect():
     return items
 
 
+def prune(items):
+    """Delete web images in public/img that no longer have a source image."""
+    existing = [p for p in IMG.rglob("*") if p.is_file()] if IMG.is_dir() else []
+    if not items:
+        if existing:
+            print("WARNING: no images found in 'originals', so nothing was deleted from public/img.")
+        return
+    keep = set()
+    for it in items:
+        for key in ("thumb", "preview", "full"):
+            keep.add((OUT / it[key].lstrip("/")).resolve())
+    removed = 0
+    for path in existing:
+        if path.resolve() not in keep:
+            path.unlink()
+            removed += 1
+    for folder in sorted((d for d in IMG.rglob("*") if d.is_dir()), reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+    if removed:
+        print(f"Removed {removed} old web image files.")
+
+
 # --------------------------------------------------------------- templates
-def layout(title, desc, body, path, current="", og_image=None):
+def layout(title, desc, body, path, current="", og_image=None, extra_head=""):
     nav = ['<a href="/"%s>Home</a>' % (' aria-current="page"' if current == "home" else "")]
     for key, (name, _) in CATEGORIES.items():
         mark = ' aria-current="page"' if current == key else ""
         nav.append(f'<a href="/{key}.html"{mark}>{esc(name)}</a>')
+    nav.append('<a href="/how-to-set-wallpaper.html"%s>Guide</a>' % (' aria-current="page"' if current == "guide" else ""))
     og = f'<meta property="og:image" content="{SITE_URL}{og_image}">' if og_image else ""
+    ads = ""
+    if ADSENSE_ID:
+        ads = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='
+               + ADSENSE_ID + '" crossorigin="anonymous"></script>')
     full_title = title if title == SITE_NAME else f"{title} | {SITE_NAME}"
     return f"""<!doctype html>
 <html lang="en">
@@ -178,7 +226,8 @@ def layout(title, desc, body, path, current="", og_image=None):
 <meta property="og:type" content="website">
 {og}
 <link rel="stylesheet" href="/style.css">
-<!-- AdSense verification script goes here after your account is approved -->
+{ads}
+{extra_head}
 </head>
 <body>
 <header class="site"><div class="wrap">
@@ -213,6 +262,10 @@ def home_page(items):
         f"<h1>Free wallpapers for your phone and desktop</h1>",
         '<p class="lead">Nature and space scenes made with AI, free to download in high resolution. '
         "No sign-up needed.</p>",
+        '<p class="prose">Every wallpaper here comes in the right shape for your screen: tall 9:16 images for '
+        "phones and wide 16:9 images for desktop monitors, up to 4K resolution. Browse the "
+        '<a href="/nature.html">nature</a> and <a href="/space.html">space</a> collections, or read our '
+        '<a href="/how-to-set-wallpaper.html">guide to setting a wallpaper</a> on iPhone, Android, Windows and Mac.</p>',
     ]
     new = sorted(items, key=lambda i: i["mtime"], reverse=True)
     for kind, cfg in KINDS.items():
@@ -230,7 +283,8 @@ def home_page(items):
 
 def category_page(cat, items):
     name, desc = CATEGORIES[cat]
-    body = [f"<h1>{esc(name)} wallpapers</h1>", f'<p class="lead">{esc(desc)} Free to download.</p>']
+    body = [f"<h1>{esc(name)} wallpapers</h1>", f'<p class="lead">{esc(desc)} Free to download.</p>',
+            f'<p class="prose">{esc(CATEGORY_TEXT[cat])}</p>']
     for kind, cfg in KINDS.items():
         subset = [i for i in items if i["cat"] == cat and i["kind"] == kind]
         if subset:
@@ -253,6 +307,18 @@ def image_page(it, items):
     if related:
         rel_html = f"<h2>More {esc(name.lower())} wallpapers</h2>" + grid(related, it["kind"])
     title = f'{it["title"]} {kind_label.lower()} wallpaper'
+    shape = ("a tall 9:16 shape that fits modern phone screens" if it["kind"] == "phone"
+             else "a wide 16:9 shape that fits desktop monitors and laptops")
+    about = (f"{it['title']} is a free {name.lower()} wallpaper created with AI. It has {shape}, "
+             f"at {fw} by {fh} pixels, so it stays sharp on high-resolution displays.")
+    jsonld = json.dumps({
+        "@context": "https://schema.org", "@type": "ImageObject",
+        "name": title, "description": about,
+        "contentUrl": SITE_URL + it["full"], "thumbnailUrl": SITE_URL + it["thumb"],
+        "width": fw, "height": fh, "encodingFormat": "image/jpeg",
+        "acquireLicensePage": SITE_URL + "/terms.html",
+        "creator": {"@type": "Organization", "name": SITE_NAME},
+    })
     body = f"""
 <h1>{esc(it["title"])}</h1>
 <div class="view {it["kind"]}">
@@ -265,6 +331,7 @@ def image_page(it, items):
 <dt>Resolution</dt><dd>{fw} &times; {fh} pixels</dd>
 <dt>File</dt><dd>JPG, {mb:.1f} MB</dd>
 </dl>
+<p>{esc(about)}</p>
 <p>Free for personal use. Please read the <a href="/terms.html">terms</a> before sharing.</p>
 <!-- Ad slot: paste your AdSense unit here after approval -->
 </div>
@@ -272,7 +339,8 @@ def image_page(it, items):
 {rel_html}
 """
     return layout(title, f"Download {it['title']}, a free {name.lower()} {kind_label.lower()} wallpaper "
-                  f"in {fw}x{fh}.", body, it["page"], it["cat"], it["preview"])
+                  f"in {fw}x{fh}.", body, it["page"], it["cat"], it["preview"],
+                  extra_head=f'<script type="application/ld+json">{jsonld}</script>')
 
 
 PHOTO_PREFIX = "photohouse-"
@@ -311,8 +379,37 @@ countries, so we make no claim about copyright beyond these terms.</p>
     }
 
 
+def guide_page():
+    body = """
+<p class="lead">Short, step by step instructions for setting a downloaded wallpaper on your device.</p>
+<h2>iPhone</h2>
+<p>Download the image, open the Photos app and find it. Tap the share button, choose Use as Wallpaper, then
+move and zoom the picture until it looks right. Tap Add and pick whether to use it for the Lock Screen, the
+Home Screen or both. Tall 9:16 wallpapers fit iPhones best.</p>
+<h2>Android</h2>
+<p>Download the image, open the Gallery or Google Photos app and open the picture. Tap the three dots menu and
+choose Set as wallpaper (or Use as). Select Home screen, Lock screen or both, adjust the crop and confirm. The exact
+menu names differ a little between phone brands.</p>
+<h2>Windows 10 and 11</h2>
+<p>Download the wide 16:9 version. Right click the downloaded file and choose Set as desktop background.
+You can also open Settings, go to Personalization, then Background, and browse to the picture. For the sharpest result,
+choose Fill as the fit option.</p>
+<h2>Mac</h2>
+<p>Download the image, right click it in Finder and choose Set Desktop Picture. Or open System Settings, choose Wallpaper
+and add the folder that holds your downloads.</p>
+<h2>Tips for sharp wallpapers</h2>
+<p>Pick a wallpaper with the same shape as your screen: phones are tall, monitors and laptops are wide. Dark wallpapers
+can save a little battery on OLED phones and are easier on the eyes at night. If a wallpaper looks soft, check that you
+downloaded the full resolution file from the picture page, not the small preview.</p>
+<p>Browse more: <a href="/nature.html">nature wallpapers</a> and <a href="/space.html">space wallpapers</a>.</p>
+"""
+    return layout("How to set a wallpaper", "Step by step guide to setting a wallpaper on iPhone, Android, Windows and Mac.",
+                  f'<div class="prose"><h1>How to set a wallpaper</h1>{body}</div>',
+                  "/how-to-set-wallpaper.html", "guide")
+
+
 def sitemap(items):
-    urls = ["/"] + [f"/{c}.html" for c in CATEGORIES] + ["/about.html", "/contact.html", "/privacy.html", "/terms.html"]
+    urls = ["/"] + [f"/{c}.html" for c in CATEGORIES] + ["/how-to-set-wallpaper.html", "/about.html", "/contact.html", "/privacy.html", "/terms.html"]
     urls += [i["page"] for i in items]
     today = date.today().isoformat()
     rows = "".join(f"<url><loc>{SITE_URL}{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -335,10 +432,15 @@ def main():
 
     # remove old generated pages (images in public/img are kept as a cache)
     shutil.rmtree(OUT / "w", ignore_errors=True)
-    for name in ["index.html", "about.html", "contact.html", "privacy.html", "terms.html"] + [f"{c}.html" for c in CATEGORIES]:
+    for name in ["index.html", "about.html", "contact.html", "privacy.html", "terms.html", "how-to-set-wallpaper.html"] + [f"{c}.html" for c in CATEGORIES]:
         (OUT / name).unlink(missing_ok=True)
 
+    prune(items)
     write(OUT / "style.css", CSS.strip() + "\n")
+    write(OUT / "how-to-set-wallpaper.html", guide_page())
+    if ADSENSE_ID:
+        pub = ADSENSE_ID.replace("ca-", "")
+        write(OUT / "ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
     write(OUT / "index.html", home_page(items))
     for cat in CATEGORIES:
         write(OUT / f"{cat}.html", category_page(cat, items))
