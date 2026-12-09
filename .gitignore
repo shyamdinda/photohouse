@@ -3,3 +3,5 @@ pending/
 rejected/
 .cache/
 __pycache__/
+
+bot_data/

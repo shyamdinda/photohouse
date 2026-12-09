@@ -42,7 +42,7 @@ EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 PENDING = BASE_DIR / "pending"
 REJECTED = BASE_DIR / "rejected"
 CACHE = BASE_DIR / ".cache"
-IGNORE_LINES = ["originals/", "pending/", "rejected/", ".cache/", "__pycache__/"]
+IGNORE_LINES = ["originals/", "pending/", "rejected/", ".cache/", "bot_data/", "__pycache__/"]
 
 state = {"approved_waiting": 0, "publishing": False}
 lock = threading.Lock()
