@@ -1,1 +1,5 @@
 originals/
+pending/
+rejected/
+.cache/
+__pycache__/
