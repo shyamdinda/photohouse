@@ -25,7 +25,7 @@ SITE_URL = "https://photohouse.cc"
 CONTACT_EMAIL = "shyamdinda@gmail.com"  # change this to your real email
 # After Google AdSense approves the site, put your publisher id here, like "ca-pub-1234567890123456".
 # build.py then adds the AdSense code to every page and creates ads.txt. Leave empty until then.
-ADSENSE_ID = ""
+ADSENSE_ID = "ca-pub-5122937057437418"
 
 CATEGORIES = {
     "nature": ("Nature", "Mountains, forests, oceans and weather, painted by AI."),
