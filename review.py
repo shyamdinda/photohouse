@@ -41,7 +41,7 @@ from PIL import Image, ImageOps
 BASE_DIR = Path(os.environ.get("PH_DIR", str(Path(__file__).resolve().parent)))
 SITE_DIR = BASE_DIR
 PORT = 8765
-CATEGORIES = ["nature", "space"]
+from categories import ACTIVE as CATEGORIES  # categories are defined in categories.py
 KINDS = ["phone", "desktop"]
 EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -49,7 +49,7 @@ PENDING = BASE_DIR / "pending"
 REJECTED = BASE_DIR / "rejected"
 REMOVED = BASE_DIR / "removed"
 CACHE = BASE_DIR / ".cache"
-IGNORE_LINES = ["originals/", "pending/", "rejected/", "removed/", ".cache/", "bot_data/", "__pycache__/"]
+IGNORE_LINES = ["originals/", "pending/", "rejected/", "removed/", ".cache/", "bot_data/", "my_prompts.txt", "__pycache__/"]
 
 state = {"approved_waiting": 0, "publishing": False}
 lock = threading.Lock()

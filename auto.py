@@ -8,10 +8,18 @@ Makes prompts (promptgen.py), creates the images with your ComfyUI setup
 Then you open review.py in the browser and Approve / Reject.
 
 Usage (run inside the website folder, ComfyUI must be open):
-    python auto.py 8        make 8 images and stop
-    python auto.py loop     keep making images; waits when too many are pending
+    python auto.py 8                     make 8 images and stop
+    python auto.py loop                  keep making images; waits when too many are pending
+    python auto.py file my_prompts.txt   make images from YOUR OWN prompts (see below)
+
+Your own prompts: write one prompt per line in a text file, like this
+    nature phone | misty lake at dawn with pine trees, soft fog, photorealistic, 8k wallpaper
+    space desktop | ringed-planet-gold | giant ringed planet over a dark moon, gold light, 8k wallpaper
+Each line is   category kind | prompt      or      category kind | file-name | prompt
+(category = nature, space ...; kind = phone or desktop).
 """
 import os
+import re
 import shutil
 import sys
 import time
@@ -80,9 +88,44 @@ def run_jobs(jobs):
     return True
 
 
+def load_file_jobs(path):
+    """Read your own prompts from a text file. Returns a list of jobs."""
+    from categories import CATEGORIES
+    kinds = ("phone", "desktop")
+    jobs, errors = [], []
+    file = Path(path)
+    if not file.is_absolute() and not file.exists():
+        file = BASE_DIR / path
+    if not file.is_file():
+        sys.exit(f"Prompt file not found: {path}")
+    for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        head = parts[0].lower().split()
+        if len(parts) not in (2, 3) or len(head) != 2 or head[0] not in CATEGORIES or head[1] not in kinds:
+            errors.append(f"line {number}: use  category kind | prompt   (kind = phone or desktop)")
+            continue
+        prompt = parts[-1]
+        name = re.sub(r"[^a-z0-9]+", "-", (parts[1] if len(parts) == 3 else " ".join(prompt.split()[:5])).lower()).strip("-")
+        jobs.append({"category": head[0], "kind": head[1], "name": name or "image", "prompt": prompt})
+    for e in errors:
+        print("  skipped", e)
+    return jobs
+
+
 def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "8"
-    if arg == "loop":
+    if arg == "file":
+        if len(sys.argv) < 3:
+            sys.exit("Use:  python auto.py file my_prompts.txt")
+        jobs = load_file_jobs(sys.argv[2])
+        if not jobs:
+            sys.exit("No usable prompts found in the file.")
+        print(f"{len(jobs)} prompts found.")
+        run_jobs(jobs)
+        print(f"\nDone. {pending_count()} images are waiting for review (run review.py).")
+    elif arg == "loop":
         print("Loop mode. Press Ctrl+C to stop.")
         while True:
             waiting = pending_count()
