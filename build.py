@@ -22,31 +22,16 @@ from PIL import Image, ImageOps
 # ----------------------------------------------------------------- settings
 SITE_NAME = "PhotoHouse"
 SITE_URL = "https://photohouse.cc"
-CONTACT_EMAIL = "shyamdinda@gmail.com"  # change this to your real email
+CONTACT_EMAIL = "your-email@example.com"  # change this to your real email
 # After Google AdSense approves the site, put your publisher id here, like "ca-pub-1234567890123456".
 # build.py then adds the AdSense code to every page and creates ads.txt. Leave empty until then.
-ADSENSE_ID = "ca-pub-5122937057437418"
+ADSENSE_ID = ""
 
-CATEGORIES = {
-    "nature": ("Nature", "Mountains, forests, oceans and weather, painted by AI."),
-    "space": ("Space", "Nebulae, planets and night skies, painted by AI."),
-}
-CATEGORY_TEXT = {
-    "nature": (
-        "Our nature wallpapers bring the outdoors to your screen: quiet pine forests in morning fog, "
-        "alpine lakes that mirror the mountains, waterfalls, coastlines, deserts and wide green valleys. "
-        "Every picture is created with AI image tools, then sized for modern phones and desktop monitors. "
-        "Phone wallpapers use a tall 9:16 shape, and desktop wallpapers use a wide 16:9 shape, so they fit "
-        "your screen without ugly cropping. Pick a scene that matches your mood, tap download and set it as your background."
-    ),
-    "space": (
-        "Our space wallpapers show nebulae, ringed planets, galaxies, comets and star-filled night skies. "
-        "The images are created with AI image tools and imagine how the universe could look, with deep colors "
-        "that look especially good on dark mode and OLED phone screens. Phone wallpapers use a tall 9:16 shape "
-        "and desktop wallpapers use a wide 16:9 shape. All downloads are free for personal use."
-    ),
-}
+from categories import ACTIVE, CATEGORIES as _ALL  # categories are defined in categories.py
 
+CATEGORIES = {key: (_ALL[key]["name"], _ALL[key]["short"]) for key in ACTIVE}
+CATEGORY_TEXT = {key: _ALL[key]["long"] for key in ACTIVE}
+LABELS = {key: _ALL[key].get("label", _ALL[key]["name"].lower()) for key in ACTIVE}
 KINDS = {
     "phone": {"label": "Phone", "thumb": 360, "preview": 900},
     "desktop": {"label": "Desktop", "thumb": 640, "preview": 1600},
@@ -111,6 +96,24 @@ def titleize(stem):
 
 def esc(text):
     return html.escape(text, quote=True)
+
+
+def join_words(words):
+    if len(words) <= 1:
+        return "".join(words)
+    return ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def topics():
+    """Active category names for sentences, like 'Nature, space and technology'."""
+    text = join_words([LABELS[key] for key in CATEGORIES])
+    return text[:1].upper() + text[1:]
+
+
+def category_links(suffix=""):
+    """'<a>nature</a>, <a>space</a> and <a>technology</a>' for text paragraphs."""
+    links = [f'<a href="/{key}.html">{esc(LABELS[key])}{suffix}</a>' for key in CATEGORIES]
+    return join_words(links)
 
 
 def is_fresh(target, source):
@@ -260,11 +263,11 @@ def grid(items, kind):
 def home_page(items):
     body = [
         f"<h1>Free wallpapers for your phone and desktop</h1>",
-        '<p class="lead">Nature and space scenes made with AI, free to download in high resolution. '
+        f'<p class="lead">{esc(topics())} scenes made with AI, free to download in high resolution. '
         "No sign-up needed.</p>",
         '<p class="prose">Every wallpaper here comes in the right shape for your screen: tall 9:16 images for '
         "phones and wide 16:9 images for desktop monitors, up to 4K resolution. Browse the "
-        '<a href="/nature.html">nature</a> and <a href="/space.html">space</a> collections, or read our '
+        f'{category_links()} collections, or read our '
         '<a href="/how-to-set-wallpaper.html">guide to setting a wallpaper</a> on iPhone, Android, Windows and Mac.</p>',
     ]
     new = sorted(items, key=lambda i: i["mtime"], reverse=True)
@@ -277,7 +280,7 @@ def home_page(items):
         body.append("<p>Wallpapers are on the way. Check back soon.</p>")
     cats = " ".join(f'<a href="/{k}.html">{esc(n)}</a>' for k, (n, _) in CATEGORIES.items())
     body.append(f'<p class="more">Browse by theme: {cats}</p>')
-    return layout(SITE_NAME, "Free AI-made nature and space wallpapers for phone and desktop, "
+    return layout(SITE_NAME, f"Free AI-made {topics().lower()} wallpapers for phone and desktop, "
                   "free to download in high resolution.", "\n".join(body), "/", "home")
 
 
@@ -354,7 +357,7 @@ def static_pages():
     year = date.today().year
     return {
         "about.html": simple_page("About", f"About {SITE_NAME}.", f"""
-<p>{SITE_NAME} is a free collection of nature and space wallpapers for phones and desktops.
+<p>{SITE_NAME} is a free collection of {topics().lower()} wallpapers for phones and desktops.
 Every image is created with AI image generation tools, then checked and sized for common screens.</p>
 <p>The wallpapers are free to download. The site is supported by advertising.</p>""", "/about.html"),
         "contact.html": simple_page("Contact", f"Contact {SITE_NAME}.", f"""
@@ -401,8 +404,8 @@ and add the folder that holds your downloads.</p>
 <p>Pick a wallpaper with the same shape as your screen: phones are tall, monitors and laptops are wide. Dark wallpapers
 can save a little battery on OLED phones and are easier on the eyes at night. If a wallpaper looks soft, check that you
 downloaded the full resolution file from the picture page, not the small preview.</p>
-<p>Browse more: <a href="/nature.html">nature wallpapers</a> and <a href="/space.html">space wallpapers</a>.</p>
-"""
+<p>Browse more: __CATS__.</p>
+""".replace("__CATS__", category_links(" wallpapers"))
     return layout("How to set a wallpaper", "Step by step guide to setting a wallpaper on iPhone, Android, Windows and Mac.",
                   f'<div class="prose"><h1>How to set a wallpaper</h1>{body}</div>',
                   "/how-to-set-wallpaper.html", "guide")
@@ -424,7 +427,7 @@ def write(path, text):
 
 def main():
     if not SRC.is_dir():
-        print("Folder 'originals' not found. Create originals/<nature|space>/<phone|desktop>/ and add images.")
+        print("Folder 'originals' not found. Create originals/<category>/<phone|desktop>/ and add images.")
         return
     print("Reading images...")
     items = collect()

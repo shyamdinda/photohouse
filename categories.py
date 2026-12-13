@@ -9,6 +9,7 @@ The key becomes the folder name and the web address (photohouse.cc/modern-house.
 
 Each category has:
   name      title shown on the site
+  label     (optional) the word used inside sentences on the site, like "festive" (default: the name in small letters)
   short     one line shown under the title
   long      a short paragraph about the collection (good for Google and AdSense, keep it honest and original)
   subjects  list of (file-name-word, description of the scene)      -> the main idea of each picture
@@ -21,7 +22,7 @@ Never mention real brands, logos, people or text in the descriptions.
 """
 
 # Categories that are switched on. The order here is the order in the site menu.
-ACTIVE = ["nature", "space"]
+ACTIVE = ["nature", "space", "christmas-new-year"]
 
 CATEGORIES = {
     # ------------------------------------------------------------------ nature
@@ -165,6 +166,59 @@ CATEGORIES = {
             "soft dreamy digital painting of space, ultra detailed, 8k wallpaper",
         ],
         "suffix": "cinematic space photography, ultra detailed, 8k wallpaper",
+    },
+    # --------------------------------------------------- christmas and new year
+    "christmas-new-year": {
+        "name": "Christmas & New Year",
+        "label": "festive",
+        "short": "Cozy winter holiday scenes and New Year lights, created by AI.",
+        "long": (
+            "Our Christmas and New Year wallpapers bring the holiday mood to your screen: snowy cabins with glowing "
+            "windows, decorated trees by the fireplace, twinkling lights, golden ornaments, winter villages and "
+            "midnight fireworks. The pictures are created with AI image tools and sized for phones and desktop "
+            "monitors. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. "
+            "Download your favorite for free and set it as your festive background."
+        ),
+        "subjects": [
+            ("snowy-cabin", "cozy wooden cabin in a snowy forest with warm glowing windows and a decorated pine tree outside"),
+            ("christmas-tree-fireplace", "beautifully decorated Christmas tree beside a warm crackling fireplace in a cozy living room"),
+            ("winter-village", "small snowy village at dusk with glowing lights, smoke rising from chimneys and softly falling snow"),
+            ("ornaments-closeup", "close-up of glass Christmas ornaments hanging on a pine branch with warm blurred lights behind"),
+            ("string-lights", "glowing warm string lights creating soft golden bokeh on a dark background"),
+            ("snowy-pine-night", "snow-covered pine forest at night under a starry sky with a faint glow of northern lights"),
+            ("gift-boxes", "stack of wrapped gift boxes with ribbons under a decorated tree with soft lights"),
+            ("candles-and-pine", "candles and pine branches with red berries on a rustic wooden table"),
+            ("snowflake-macro", "macro photo of a delicate snowflake crystal on a deep blue background"),
+            ("gingerbread-house", "decorated gingerbread house with icing and candy standing in a snowy scene"),
+            ("christmas-wreath", "festive pine wreath with a red ribbon and berries on a rustic wooden door"),
+            ("snowy-street-lights", "snowy street lined with trees wrapped in warm white lights at dusk"),
+            ("fireworks-city", "colorful fireworks bursting over a city skyline at midnight with reflections on the water"),
+            ("golden-sparklers", "bright golden sparkler trails glowing in the dark"),
+            ("champagne-bubbles", "two champagne glasses with golden bubbles and glittering blurred lights behind"),
+            ("golden-confetti", "falling golden and silver confetti on a deep dark background"),
+            ("sky-lanterns", "hundreds of glowing lanterns rising into a dark night sky"),
+        ],
+        "variants": [
+            ("warm-gold", "warm golden glow"),
+            ("red-gold", "rich red and gold tones"),
+            ("silver-blue", "cool silver and icy blue tones"),
+            ("emerald-red", "deep emerald green and red colors"),
+            ("midnight-blue", "deep midnight blue with warm lights"),
+            ("soft-white", "soft white and cream tones"),
+            ("candlelight", "soft flickering candlelight"),
+        ],
+        "extras": ["cozy and magical", "calm and peaceful", "festive and joyful", "elegant and minimal"],
+        "angles": [
+            "wide establishing shot", "close-up detail with soft blurred background", "symmetrical centered framing",
+            "low angle looking up", "soft focus foreground",
+        ],
+        "styles": [
+            "photorealistic, ultra detailed, warm cinematic lighting, no text, 8k wallpaper",
+            "soft painterly digital art, ultra detailed, no text, 8k wallpaper",
+            "minimalist clean composition with soft colors, no text, 8k wallpaper",
+            "cinematic film look with gentle grain, ultra detailed, no text, 8k wallpaper",
+        ],
+        "suffix": "photorealistic, ultra detailed, warm cinematic lighting, no text, 8k wallpaper",
     },
     # ------------------------------------------------------------- modern house
     "modern-house": {
