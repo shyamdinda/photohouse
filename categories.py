@@ -1,5 +1,5 @@
 """
-PhotoHouse categories: the ONE place to add or remove a category.
+PhotoHouse categori/es: the ONE place to add or remove a category.
 
 To switch a category on, put its key into ACTIVE (below).
 To make a brand new category, copy one block, change the key and the texts, and add the key to ACTIVE.
