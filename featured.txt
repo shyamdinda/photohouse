@@ -1,4 +1,5 @@
 # Pictures you starred (shown first on the home page). Managed by review.py.
+christmas-new-year/desktop/christmas-tree-golden-galaxy.png
 christmas-new-year/desktop/festive-golden-particles.png
 christmas-new-year/desktop/newyear-harbor-fireworks.png
 christmas-new-year/phone/baby-reindeer-christmas-morning.png
