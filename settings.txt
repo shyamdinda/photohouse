@@ -1,0 +1,24 @@
+# ============================================================
+#  PhotoHouse settings  (edit once, then leave)
+#  Write each value after the = sign. Do not use quotation marks.
+# ============================================================
+
+site-name = PhotoHouse
+site-url = https://photohouse.cc
+
+# Your real email. It is shown on the Contact and Privacy pages (AdSense needs this).
+contact-email = shyamdinda@gmail.com
+
+# Your AdSense publisher id, like  ca-pub-1234567890123456
+# IMPORTANT: this site is already using AdSense. Paste your id here BEFORE you publish,
+# otherwise the AdSense code disappears from your pages.
+adsense-id = pub-5122937057437418
+
+# A category (or sub-category) page appears on the website after it has this many pictures.
+min-images = 12
+
+# Home page: how many of the best pictures to show for EACH category (0 hides that row).
+home-phone-per-category = 6
+home-desktop-per-category = 3
+# How many newest pictures to show at the bottom of the home page.
+home-newest = 8
