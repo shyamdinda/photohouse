@@ -10,4 +10,5 @@ christmas-new-year/phone/ornaments-pine-bokeh.png
 christmas-new-year/phone/red-velvet-christmas.png
 nature/desktop/dewdrop-leaves-storm-light.png
 nature/phone/autumn-forest-path-spring-bloom.png
+nature/phone/sea-mountains-and-sunset.png
 nature/phone/tropical-beach-sunrise.png
