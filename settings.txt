@@ -12,7 +12,7 @@ contact-email = shyamdinda@gmail.com
 # Your AdSense publisher id, like  ca-pub-1234567890123456
 # IMPORTANT: this site is already using AdSense. Paste your id here BEFORE you publish,
 # otherwise the AdSense code disappears from your pages.
-adsense-id = pub-5122937057437418
+adsense-id = ca-pub-5122937057437418
 
 # A category (or sub-category) page appears on the website after it has this many pictures.
 min-images = 12
