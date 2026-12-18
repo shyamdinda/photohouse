@@ -1,0 +1,12 @@
+# Pictures you starred (shown first on the home page). Managed by review.py.
+christmas-new-year/desktop/festive-golden-particles.png
+christmas-new-year/desktop/newyear-harbor-fireworks.png
+christmas-new-year/phone/baby-reindeer-christmas-morning.png
+christmas-new-year/phone/christmas-bell-ribbon.png
+christmas-new-year/phone/crystal-christmas-star.png
+christmas-new-year/phone/magical-snow-globe-village.png
+christmas-new-year/phone/ornaments-pine-bokeh.png
+christmas-new-year/phone/red-velvet-christmas.png
+nature/desktop/dewdrop-leaves-storm-light.png
+nature/phone/autumn-forest-path-spring-bloom.png
+nature/phone/tropical-beach-sunrise.png

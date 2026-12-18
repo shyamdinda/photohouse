@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """
-PhotoHouse automatic image maker.
+PhotoHouse automatic image maker. You do NOT need to edit this file.
 
-Makes prompts (promptgen.py), creates the images with your ComfyUI setup
-(C:\\stockbot\\generate.py), names them and files them into
-    pending\\<category>\\<phone|desktop>\\
+Makes prompts, creates the images with your ComfyUI setup (C:\\stockbot\\generate.py), names them and
+files them into   pending\\<category>\\[<sub-category>\\]<phone|desktop>\\
 Then you open review.py in the browser and Approve / Reject.
 
 Usage (run inside the website folder, ComfyUI must be open):
-    python auto.py 8                     make 8 images and stop
+    python auto.py 8                     make 8 images with automatic prompts, then stop
     python auto.py loop                  keep making images; waits when too many are pending
-    python auto.py file my_prompts.txt   make images from YOUR OWN prompts (see below)
+    python auto.py file my_prompts.txt   make images from YOUR OWN prompts
 
-Your own prompts: write one prompt per line in a text file, like this
-    nature phone | misty lake at dawn with pine trees, soft fog, photorealistic, 8k wallpaper
-    space desktop | ringed-planet-gold | giant ringed planet over a dark moon, gold light, 8k wallpaper
-Each line is   category kind | prompt      or      category kind | file-name | prompt
-(category = nature, space ...; kind = phone or desktop).
+Your own prompts: one prompt per line in a text file.
+    category kind | file-name | prompt
+    category kind | prompt                      (the file name is taken from the first words)
+  category = a category from categories.txt, or  category/sub-category  (like  nature/mountains)
+  kind     = phone, desktop, or  both  (both makes the same idea twice: tall and wide)
 """
 import os
 import re
@@ -44,20 +43,25 @@ except ImportError as exc:
     sys.exit(f"generate.py was found but could not be loaded: {exc}\n"
              "If the message mentions 'requests', run:  pip install requests")
 import promptgen
+from config import IMAGE_EXTS, load_categories, make_preview
 
 SIZE_FOR_KIND = {"phone": SIZES["P"], "desktop": SIZES["L"]}
 
 
 def pending_count():
-    return sum(1 for p in PENDING.rglob("*") if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
+    return sum(1 for p in PENDING.rglob("*") if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
 
 
 def make_one(job):
     """Generate one image and move it into the right pending folder."""
     size = SIZE_FOR_KIND[job["kind"]]
-    print(f"\n[{job['category']}/{job['kind']}] {job['name']}  ({size[0]}x{size[1]})")
+    where = job["category"] + ("/" + job["sub"] if job.get("sub") else "")
+    print(f"\n[{where}/{job['kind']}] {job['name']}  ({size[0]}x{size[1]})")
     made = generate(job["prompt"], name=job["name"], size=size)
-    folder = PENDING / job["category"] / job["kind"]
+    folder = PENDING / job["category"]
+    if job.get("sub"):
+        folder = folder / job["sub"]
+    folder = folder / job["kind"]
     folder.mkdir(parents=True, exist_ok=True)
     dest = folder / f"{job['name']}.png"
     n = 2
@@ -65,6 +69,10 @@ def make_one(job):
         dest = folder / f"{job['name']}-{n}.png"
         n += 1
     shutil.move(made, str(dest))
+    try:
+        make_preview(dest)  # so the review page opens fast
+    except Exception:
+        pass
     print("  saved:", dest)
 
 
@@ -90,27 +98,44 @@ def run_jobs(jobs):
 
 def load_file_jobs(path):
     """Read your own prompts from a text file. Returns a list of jobs."""
-    from categories import CATEGORIES
-    kinds = ("phone", "desktop")
-    jobs, errors = [], []
+    categories = load_categories()
+    jobs = []
     file = Path(path)
     if not file.is_absolute() and not file.exists():
         file = BASE_DIR / path
     if not file.is_file():
         sys.exit(f"Prompt file not found: {path}")
-    for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(file.read_text(encoding="utf-8-sig").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         parts = [p.strip() for p in line.split("|")]
         head = parts[0].lower().split()
-        if len(parts) not in (2, 3) or len(head) != 2 or head[0] not in CATEGORIES or head[1] not in kinds:
-            errors.append(f"line {number}: use  category kind | prompt   (kind = phone or desktop)")
+        problem = None
+        if len(parts) not in (2, 3) or len(head) != 2:
+            problem = "use  category kind | file-name | prompt"
+        else:
+            where, kind = head
+            cat, _, sub = where.partition("/")
+            if cat not in categories:
+                problem = f"category '{cat}' is not in categories.txt (add it there first)"
+            elif sub and sub not in categories[cat].subs:
+                problem = f"sub-category '{sub}' is not under '{cat}' in categories.txt"
+            elif categories[cat].status != "on":
+                problem = f"category '{cat}' is {categories[cat].status.upper()} in categories.txt (set STATUS: ON to make images)"
+            elif sub and categories[cat].subs[sub].status != "on":
+                problem = f"sub-category '{sub}' is {categories[cat].subs[sub].status.upper()} in categories.txt"
+            elif kind not in ("phone", "desktop", "both"):
+                problem = "kind must be phone, desktop or both"
+        if problem:
+            print(f"  skipped line {number}: {problem}")
             continue
         prompt = parts[-1]
-        name = re.sub(r"[^a-z0-9]+", "-", (parts[1] if len(parts) == 3 else " ".join(prompt.split()[:5])).lower()).strip("-")
-        jobs.append({"category": head[0], "kind": head[1], "name": name or "image", "prompt": prompt})
-    for e in errors:
-        print("  skipped", e)
+        raw_name = parts[1] if len(parts) == 3 else " ".join(prompt.split()[:5])
+        name = re.sub(r"[^a-z0-9]+", "-", raw_name.lower()).strip("-") or "image"
+        kinds = ["phone", "desktop"] if kind == "both" else [kind]
+        for k in kinds:
+            text = f"{prompt}, {promptgen.COMPOSITION[k]}" if kind == "both" else prompt
+            jobs.append({"category": cat, "sub": sub or None, "kind": k, "name": name, "prompt": text})
     return jobs
 
 
@@ -122,11 +147,13 @@ def main():
         jobs = load_file_jobs(sys.argv[2])
         if not jobs:
             sys.exit("No usable prompts found in the file.")
-        print(f"{len(jobs)} prompts found.")
+        print(f"{len(jobs)} images to make.")
         run_jobs(jobs)
         print(f"\nDone. {pending_count()} images are waiting for review (run review.py).")
     elif arg == "loop":
-        print("Loop mode. Press Ctrl+C to stop.")
+        print("Loop mode. Every category takes its turn. Press Ctrl+C to stop.")
+        for line in promptgen.describe():
+            print(line)
         while True:
             waiting = pending_count()
             if waiting >= MAX_PENDING:
@@ -135,18 +162,19 @@ def main():
                 continue
             jobs = promptgen.make_batch(4)
             if not jobs:
-                print("All prompt combinations are used up. Add more subjects in promptgen.py.")
-                return
+                sys.exit("No prompt ideas left. Add more 'idea:' lines in categories.txt, or use  python auto.py file my_prompts.txt")
             if not run_jobs(jobs):
                 return
     else:
         try:
             count = int(arg)
+            for line in promptgen.describe():
+                print(line)
         except ValueError:
-            sys.exit("Use:  python auto.py 8   or   python auto.py loop")
+            sys.exit("Use:  python auto.py 8   or   python auto.py loop   or   python auto.py file my_prompts.txt")
         jobs = promptgen.make_batch(count)
         if not jobs:
-            sys.exit("All prompt combinations are used up. Add more subjects in promptgen.py.")
+            sys.exit("No prompt ideas available. Add 'idea:' lines in categories.txt, or use  python auto.py file my_prompts.txt")
         run_jobs(jobs)
         print(f"\nDone. {pending_count()} images are waiting for review (run review.py).")
 

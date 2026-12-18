@@ -1,0 +1,96 @@
+﻿############################################################
+#  PhotoHouse: ক্যাটাগরির ফর্ম  (এই ফাইলই আপনার ক্যাটাগরি-কন্ট্রোল)
+############################################################
+#
+#  # দিয়ে শুরু করা লাইনগুলো শুধু নোট, সেগুলো কেউ পড়ে না।
+#
+#  নতুন ক্যাটাগরি যোগ করার নিয়ম
+#  1. একদম নিচের "খালি ফর্ম" অংশটা কপি করে ফাইলের শেষে পেস্ট করুন।
+#  2. প্রতিটি লাইনের কোলনের (:) পরে নিজের লেখা বসান, কোলন মুছবেন না।
+#  3. সেভ করুন। ব্যস। ফোল্ডার, সাইটের মেনু, ক্যাটাগরি পেজ সব নিজে থেকে তৈরি হবে।
+#
+#  ফর্মের ঘরগুলো
+#    KEY          ছোট হাতের ইংরেজি অক্ষর ও হাইফেন, ফাঁকা জায়গা নয় (যেমন modern-house)।
+#                 এটাই ফোল্ডারের নাম ও ওয়েব ঠিকানা। একবার দিলে বদলাবেন না।
+#    TITLE        সাইটের মেনু ও পেজে যে নাম দেখাবে।
+#    SHORT        এক লাইনের ছোট বিবরণ।
+#    DESCRIPTION  কয়েক বাক্যের বিবরণ, ক্যাটাগরি পেজে দেখাবে (গুগলের জন্য ভালো)।
+#                 খালি রাখলে টুল নিজে একটা সাধারণ বিবরণ বানিয়ে নেবে।
+#    STATUS       ON    = চালু: ছবি বানানো চলবে, সাইটেও দেখাবে।
+#                 PAUSE = সাময়িক বিরতি: নতুন ছবি বানানো বন্ধ, কিন্তু সাইটে থাকবে।
+#                 OFF   = বন্ধ: সাইট থেকে সরে যাবে, ছবি বানানোও বন্ধ। কোনো ছবি মুছবে না,
+#                         আবার ON করলে সব ফিরে আসবে।
+#    IDEAS        (ঐচ্ছিক) ছবির বিষয়, প্রতি লাইনে একটা, শুরুতে "- " দিয়ে। এগুলো থেকে
+#                 অটো প্রম্পট ছবি বানায়। IDEAS না দিলে শুধু নিজের প্রম্পট (my_prompts.txt)
+#                 দিয়ে ছবি বানাতে হবে। নিজের ফাইলের নামসহ লিখতে পারেন:
+#                 - fox-autumn | a red fox standing in an autumn forest, soft morning mist
+#
+#  সাব-ক্যাটাগরি: ফর্মে PARENT: ঘরে মূল ক্যাটাগরির KEY লিখুন (যেমন PARENT: nature)।
+#  ক্যাটাগরি বা সাব-ক্যাটাগরির পেজ সাইটে তখনই আসে যখন তাতে ১২টা ছবি হয়।
+#  একটা ক্যাটাগরি OFF করলে তার সাব-ক্যাটাগরিগুলোও বন্ধ হয়ে যায়।
+############################################################
+
+===== ক্যাটাগরি =====
+KEY: nature
+TITLE: Nature
+SHORT: Mountains, forests, oceans and weather, painted by AI.
+DESCRIPTION: Our nature wallpapers bring the outdoors to your screen: quiet pine forests in morning fog, alpine lakes that mirror the mountains, waterfalls, coastlines, deserts and wide green valleys. Every picture is created with AI image tools, then sized for modern phones and desktop monitors. Phone wallpapers use a tall 9:16 shape, and desktop wallpapers use a wide 16:9 shape, so they fit your screen without ugly cropping. Pick a scene that matches your mood, tap download and set it as your background.
+STATUS: ON
+
+===== ক্যাটাগরি =====
+KEY: space
+TITLE: Space
+SHORT: Nebulae, planets and night skies, painted by AI.
+DESCRIPTION: Our space wallpapers show nebulae, ringed planets, galaxies, comets and star-filled night skies. The images are created with AI image tools and imagine how the universe could look, with deep colors that look especially good on dark mode and OLED phone screens. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. All downloads are free for personal use.
+STATUS: ON
+
+===== ক্যাটাগরি =====
+KEY: christmas-new-year
+TITLE: Christmas & New Year
+SHORT: Cozy winter holiday scenes and New Year lights, created by AI.
+DESCRIPTION: Our Christmas and New Year wallpapers bring the holiday mood to your screen: snowy cabins with glowing windows, decorated trees by the fireplace, twinkling lights, golden ornaments, winter villages and midnight fireworks. The pictures are created with AI image tools and sized for phones and desktop monitors. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. Download your favorite for free and set it as your festive background.
+STATUS: ON
+
+===== ক্যাটাগরি =====
+KEY: animals
+TITLE: Animals
+SHORT: Wild animals and birds in their natural homes, created by AI.
+DESCRIPTION: Our animal wallpapers show wild animals and birds in the places they live: foxes in autumn forests, owls in the snow, whales at sunset, eagles over mountains and more. The pictures are created with AI image tools and sized for phones and desktop monitors. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape.
+STATUS: ON
+IDEAS:
+- red-fox-forest | a red fox standing on a mossy log in an autumn forest, golden leaves falling, soft misty morning light, sharp detailed fur
+- snowy-owl | a snowy owl perched on a snow-covered branch, soft falling snow, blurred pale blue forest behind, detailed feathers
+- stag-misty-forest | a majestic stag standing in a misty green forest with sunbeams through the trees
+- butterfly-macro | macro close-up of a colorful butterfly resting on a wildflower, delicate wing patterns, soft blurred green background
+- humpback-whale | a humpback whale tail rising above a calm deep blue ocean at sunset
+- wolf-snowy-ridge | a gray wolf standing on a snowy mountain ridge with distant peaks, detailed fur
+- lion-savanna | a lion resting on a rock overlooking the savanna, tall golden grass in the foreground
+- elephants-plain | a family of elephants walking across an open plain with an acacia tree silhouette
+- eagle-mountains | a bald eagle soaring with wide open wings over snow-capped mountains
+- polar-bear-ice | a polar bear walking on a floating ice floe in calm arctic water
+- hummingbird-flower | a hummingbird hovering beside a bright flower, wings softly blurred, colorful bokeh background
+- sea-turtle-reef | a sea turtle gliding over a colorful coral reef with rays of sunlight from above
+
+############################################################
+#  খালি ফর্ম: এটা কপি করে ফাইলের শেষে পেস্ট করুন, তারপর ভরুন।
+#  (নিচের ফর্মগুলো যেমন আছে তেমন রেখে দিন, ওগুলো খালি বলে কেউ পড়ে না।)
+############################################################
+
+===== নতুন ক্যাটাগরি (খালি ফর্ম) =====
+KEY:
+TITLE:
+SHORT:
+DESCRIPTION:
+STATUS: ON
+IDEAS:
+-
+
+===== নতুন সাব-ক্যাটাগরি (খালি ফর্ম) =====
+KEY:
+PARENT:
+TITLE:
+SHORT:
+DESCRIPTION:
+STATUS: ON
+IDEAS:
+-
