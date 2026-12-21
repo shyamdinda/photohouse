@@ -34,28 +34,53 @@
 KEY: nature
 TITLE: Nature
 SHORT: Mountains, forests, oceans and weather, painted by AI.
-DESCRIPTION: Our nature wallpapers bring the outdoors to your screen: quiet pine forests in morning fog, alpine lakes that mirror the mountains, waterfalls, coastlines, deserts and wide green valleys. Every picture is created with AI image tools, then sized for modern phones and desktop monitors. Phone wallpapers use a tall 9:16 shape, and desktop wallpapers use a wide 16:9 shape, so they fit your screen without ugly cropping. Pick a scene that matches your mood, tap download and set it as your background.
+DESCRIPTION: Our nature wallpapers bring the outdoors to your screen. You will find quiet pine forests in morning
+fog, alpine lakes that mirror the mountains, waterfalls in green canyons, rocky coasts, desert dunes
+and wide valleys with winding rivers. The pictures are digital artwork created with AI image tools
+and checked by a person before they are published. Each scene comes in two shapes: a tall 9:16
+picture for phones and a wide 16:9 picture for desktop monitors, so it fits your screen without
+awkward cropping. Calm, open scenes like these work well behind icons and widgets, and they are easy
+on the eyes during a long day at the screen. Pick a scene that matches your mood, download the full-
+size file and set it as your background.
 STATUS: ON
 
 ===== ক্যাটাগরি =====
 KEY: space
 TITLE: Space
 SHORT: Nebulae, planets and night skies, painted by AI.
-DESCRIPTION: Our space wallpapers show nebulae, ringed planets, galaxies, comets and star-filled night skies. The images are created with AI image tools and imagine how the universe could look, with deep colors that look especially good on dark mode and OLED phone screens. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. All downloads are free for personal use.
+DESCRIPTION: Our space wallpapers show nebulae, ringed planets, spiral galaxies, comets and star-filled night
+skies. They are not photographs from telescopes. They are digital artwork created with AI image
+tools that imagine how the universe could look, and each picture is checked by a person before we
+publish it. Deep blues, purples and glowing details make these pictures look especially good in dark
+mode and on OLED phone screens. Every picture has a tall 9:16 version for phones and a wide 16:9
+version for desktop monitors. If you like a dramatic, quiet background that keeps icons easy to
+read, this collection is a good place to start.
 STATUS: ON
 
 ===== ক্যাটাগরি =====
 KEY: christmas-new-year
 TITLE: Christmas & New Year
 SHORT: Cozy winter holiday scenes and New Year lights, created by AI.
-DESCRIPTION: Our Christmas and New Year wallpapers bring the holiday mood to your screen: snowy cabins with glowing windows, decorated trees by the fireplace, twinkling lights, golden ornaments, winter villages and midnight fireworks. The pictures are created with AI image tools and sized for phones and desktop monitors. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. Download your favorite for free and set it as your festive background.
+DESCRIPTION: Our Christmas and New Year wallpapers bring the holiday mood to your screen: snowy cabins with
+glowing windows, decorated trees beside a fireplace, twinkling string lights, golden ornaments,
+winter villages at dusk and fireworks at midnight. The pictures are digital artwork created with AI
+image tools, and each one is checked by a person before it is published. Phone wallpapers use a tall
+9:16 shape and desktop wallpapers use a wide 16:9 shape. The scenes are chosen to stay cozy and
+readable behind icons, so you can enjoy the festive feeling without losing track of your apps.
+Download your favorite for free and set it as your festive background.
 STATUS: ON
 
 ===== ক্যাটাগরি =====
 KEY: animals
 TITLE: Animals
 SHORT: Wild animals and birds in their natural homes, created by AI.
-DESCRIPTION: Our animal wallpapers show wild animals and birds in the places they live: foxes in autumn forests, owls in the snow, whales at sunset, eagles over mountains and more. The pictures are created with AI image tools and sized for phones and desktop monitors. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape.
+DESCRIPTION: Our animal wallpapers show wild animals and birds in the places where they live: foxes in autumn
+forests, owls in the snow, whales at sunset, eagles above the mountains and more. These are digital
+artworks created with AI image tools, not wildlife photographs, and each picture is checked by a
+person for distorted details before we publish it. Every picture comes in a tall 9:16 version for
+phones and a wide 16:9 version for desktop monitors. Choose a calm, natural scene for your home
+screen, or a bold close-up for your lock screen, and download the full-size file for the sharpest
+result.
 STATUS: ON
 IDEAS:
 - red-fox-forest | a red fox standing on a mossy log in an autumn forest, golden leaves falling, soft misty morning light, sharp detailed fur

@@ -1,0 +1,38 @@
+TITLE: Wallpapers for ultrawide and dual monitor setups
+SUMMARY: How to set a wallpaper on an ultrawide monitor or two screens, and how to avoid stretching, cropping and blurry results.
+RELATED: nature
+
+Ultrawide and dual-monitor setups give you a lot of space, but wallpapers do not always fit them. A picture made for a normal 16:9 screen can look stretched, cropped or soft. This guide explains how to get a clean result.
+
+## Know your screen shape
+
+Most monitors are 16:9, such as 1920 by 1080 or 2560 by 1440. An ultrawide monitor is wider, usually 21:9 (for example 2560 by 1080 or 3440 by 1440) or the very wide 32:9 (for example 5120 by 1440). You can find the resolution in your display settings.
+
+## One ultrawide screen
+
+A 16:9 picture on a 21:9 screen has to be scaled up until its width fills the screen, so a strip at the top and bottom is cut away. With Fill, you will not see any distortion, only the loss of those strips. This works well with pictures where the subject sits in the middle, such as a mountain, a lake or a planet.
+
+If you choose Fit instead, the whole picture appears but there are black bars on the left and right. Avoid Stretch, because it squashes the picture and makes everything look wrong.
+
+For best results on 21:9, download the 4K version of a wide picture. The scaled-up picture will still be sharper than a smaller file.
+
+## Two monitors, two pictures
+
+With two screens you have two good options.
+
+1. **Use a different picture on each screen.** In Windows, open Settings, go to Personalization, then Background. Right click a picture in the list and choose which monitor to use it on. This is the easiest way to get a sharp result, and the pictures can share a theme, such as two landscapes or two night skies.
+2. **Use one picture across both screens.** Choose the **Span** fit option. This stretches one picture over both monitors, so it needs a very wide picture. A single 16:9 picture will be enlarged and cropped on a dual setup, so it can lose detail.
+
+## Mac
+
+On a Mac with two displays, open System Settings, choose Wallpaper, and click the display you want to change at the top. Each display can have its own picture.
+
+## Which pictures work best
+
+- **Open, balanced scenes** with the subject near the center survive cropping well.
+- **Calm areas** where icons sit keep the desktop readable.
+- **Large resolution** keeps pictures sharp when they are scaled up.
+
+## Where to start
+
+All our desktop wallpapers are wide 16:9 pictures at 3840 by 2160 pixels. Start with the [nature wallpapers](/nature.html) and choose Fill in your settings. If you need the exact steps for your computer, see our [setup guide](/how-to-set-wallpaper.html).

@@ -94,6 +94,7 @@ def _parse_form(text):
     entries = []
     current = None
     in_ideas = False
+    last_field = None
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -109,18 +110,24 @@ def _parse_form(text):
                 current = {"key": value, "ideas": []}
                 entries.append(current)
                 in_ideas = False
+                last_field = None
             elif current is not None and field in ("ideas", "idea"):
                 in_ideas = True
+                last_field = None
                 if value:
                     current["ideas"].append(value)
             elif current is not None:
                 in_ideas = False
                 current[field] = value
+                last_field = field
             continue
         if current is not None and in_ideas:
             idea = line.lstrip("-\u2022* ").strip()
             if idea:
                 current["ideas"].append(idea)
+        elif current is not None and last_field:
+            # a long description may continue on the next lines
+            current[last_field] = (current.get(last_field, "") + " " + line).strip()
     return entries
 
 

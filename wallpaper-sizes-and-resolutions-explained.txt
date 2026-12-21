@@ -1,0 +1,36 @@
+TITLE: Wallpaper sizes and resolutions explained
+SUMMARY: What 9:16, 16:9, 1080p and 4K really mean, and how to pick a wallpaper that looks sharp on your phone or monitor.
+RELATED: nature
+
+You have probably downloaded a wallpaper that looked great in the preview and then looked soft or oddly cropped on your screen. Almost every time the cause is the same: the picture and the screen have different shapes, or the file was smaller than the screen. This guide explains the numbers so you can choose well.
+
+## Resolution and shape are two different things
+
+**Resolution** is the number of pixels in the picture, written as width by height. A picture that is 3840 by 2160 pixels has about 8.3 million pixels. **Shape**, also called the aspect ratio, is the relationship between width and height. 3840 by 2160 and 1920 by 1080 have different resolutions, but the same 16:9 shape.
+
+## The common shapes
+
+- **16:9** is the standard shape of most monitors, laptops and TVs. Common sizes are 1920 by 1080 (Full HD), 2560 by 1440 and 3840 by 2160 (4K).
+- **9:16** is the same shape turned on its side. It is the classic tall shape of a phone held upright, for example 1080 by 1920 or 2160 by 3840.
+- **19.5:9 and 20:9** are the shapes of many recent phones. They are a little taller and narrower than 9:16.
+- **21:9 and 32:9** are ultrawide monitors. They are much wider than 16:9.
+
+## What happens when the shapes do not match
+
+Your device has to fit the picture to the screen. With a **Fill** setting it scales the picture until the whole screen is covered and cuts off what sticks out. With **Fit** it shows the whole picture and leaves empty bars. With **Stretch** it squeezes the picture to fit, which distorts it, so avoid that one.
+
+A tall 9:16 wallpaper on a 20:9 phone is a little narrower than the screen, so the phone scales it up and trims the left and right edges. That is why we keep the main subject near the middle of every phone wallpaper. A wide 16:9 picture on an ultrawide monitor loses a strip at the top and bottom for the same reason.
+
+## Do more pixels help?
+
+A picture with more pixels than your screen does not look worse. The device simply scales it down. A larger file can even look a little cleaner, because scaling down hides small flaws. A picture with fewer pixels than your screen is the real problem, because it has to be stretched up and looks soft.
+
+As a rough guide, choose at least the resolution of your screen. Phones are usually between 1080 and 1440 pixels wide. A 1080p monitor needs 1920 by 1080, a 1440p monitor needs 2560 by 1440, and a 4K monitor needs 3840 by 2160.
+
+## A quick way to check your own screen
+
+On Windows, open Settings, then System, then Display, and look at the display resolution. On a Mac, open System Settings and then Displays. On a phone, the exact resolution is listed in the specifications on the maker's website, but you do not need the exact number. A tall picture of 1080 pixels wide or more is enough for nearly every phone.
+
+## Our files
+
+Our phone wallpapers are 9:16 and are made at 2160 by 3840 pixels. Our desktop wallpapers are 16:9 at 3840 by 2160 pixels. Both are large enough for almost every screen, and you can download the full-size file from each picture page. Remember to use the full file and not the small preview, and to choose Fill, not Stretch. If you want help setting the picture, read our [guide to setting a wallpaper](/how-to-set-wallpaper.html).

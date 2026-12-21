@@ -1,0 +1,22 @@
+TITLE: About PhotoHouse
+SUMMARY: PhotoHouse is an independent project that publishes free AI-made phone and desktop wallpapers, each one checked by a person.
+
+PhotoHouse is a small, independent website that offers free wallpapers for phones and desktop computers. I started it because I enjoy making images with AI tools and I wanted a simple place where people could download good-looking wallpapers without signing up or paying.
+
+## How the wallpapers are made
+
+Every picture on this site is created with AI image generation software running on my own computer. They are digital artwork, not photographs, and they do not show real places or real people. I write the descriptions, generate the pictures at high resolution (tall 9:16 pictures for phones and wide 16:9 pictures for desktops), and then look at each one myself. Pictures with distorted details, blurry areas or an unattractive look are rejected and never published. You can read the whole process in [How I make the wallpapers on this site](/blog/how-i-make-our-ai-wallpapers.html).
+
+## What you will find here
+
+- Collections of wallpapers sorted by theme, such as nature and space, with a tall version for phones and a wide version for monitors.
+- Step by step help for setting a wallpaper on iPhone, Android, Windows and Mac in our [guide](/how-to-set-wallpaper.html).
+- Short articles about screen sizes, dark wallpapers and making your devices look good, in the [blog](/blog.html).
+
+## Free to use
+
+All wallpapers are free for personal use. The site is supported by advertising, which pays for the domain name and the time it takes to keep the project going. Please read the [terms](/terms.html) before sharing or using the pictures in other projects.
+
+## Get in touch
+
+If you have a suggestion for a new theme, found a picture with a flaw, or have a question, please use the [contact page](/contact.html). I read every message.

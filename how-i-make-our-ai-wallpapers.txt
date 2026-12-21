@@ -1,0 +1,37 @@
+TITLE: How I make the wallpapers on this site
+SUMMARY: A plain account of how every picture here is created with AI on my own computer, checked by me, and why many pictures never get published.
+RELATED: nature
+
+Every wallpaper on PhotoHouse is created with AI image software. I want to be open about that, and also about the work that goes on around it, because a picture that comes out of the software is rarely ready to publish. This article describes my process, including the parts that fail.
+
+## Where the pictures come from
+
+I make the pictures on my own computer, using a graphics card and the ComfyUI program. ComfyUI lets me control each step of the image generation. I do not download pictures from other websites or use other people's photos. Each wallpaper is generated from a written description, which is called a prompt.
+
+## Writing the prompts
+
+A good prompt is specific. I describe the subject, the light, the mood, the camera angle and the shape of the picture. For example, a forest wallpaper might include the type of trees, the fog, the time of day and the direction of the light. I write one set of words for tall phone pictures and a different set for wide desktop pictures, because a tall picture needs a different layout from a wide one.
+
+I also vary the prompts on purpose. If I used the same words again and again, every picture would look the same. Changing the time of day, the color of the light, the camera angle and the style gives me a wider range of pictures.
+
+## Size
+
+The pictures are created directly at a high resolution. Phone wallpapers are 2160 by 3840 pixels and desktop wallpapers are 3840 by 2160 pixels. That is large enough to stay sharp on almost every screen. The website then makes a smaller preview for the page, and keeps the full-size file for downloading.
+
+## The part that matters most: checking every picture
+
+AI image software makes mistakes. Details can look melted. Animals can have the wrong number of legs. Trees can merge into each other. Light can come from impossible directions. Some pictures simply look dull. I open every picture and look at it closely. If it has a visible flaw, or I would not want it on my own phone, I reject it. Many pictures never reach the site.
+
+The pictures that pass are given a clear name and placed in the right category. Only then are they published.
+
+## What the pictures are, and what they are not
+
+They are digital artwork. They are not photographs, and I do not claim that they show real places. Please do not treat them as documentary images. They are made to look good on your screen.
+
+## Free to use
+
+The wallpapers are free for personal use as phone and desktop backgrounds. The site earns a little money from advertising, which pays for the domain and keeps the project running. You can read the full rules on the [terms page](/terms.html).
+
+## Where to start
+
+If you would like to see the result, browse the [nature wallpapers](/nature.html) or the [space wallpapers](/space.html). If you have a suggestion for a new category, or you find a picture with a flaw that I missed, please write to me through the contact page.

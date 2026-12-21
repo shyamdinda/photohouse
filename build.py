@@ -29,6 +29,7 @@ SITE_NAME = _S.get("site-name", "PhotoHouse")
 SITE_URL = _S.get("site-url", "https://photohouse.cc").rstrip("/")
 CONTACT_EMAIL = _S.get("contact-email", "your-email@example.com")
 ADSENSE_ID = _S.get("adsense-id", "")
+AUTHOR = _S.get("author-name", "") or SITE_NAME
 try:
     MIN_IMAGES_TO_SHOW = int(_S.get("min-images", "12"))  # a category page appears once it has this many images
 except ValueError:
@@ -57,6 +58,8 @@ EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 KEEP_PREFIXES = ("google", "BingSiteAuth", ".well-known")  # files in public/ that are never deleted
 
 ROOT = Path(__file__).resolve().parent
+ARTICLES_DIR = ROOT / "articles"
+ABOUT_FILE = ROOT / "about.txt"
 SRC = ROOT / "originals"
 OUT = ROOT / "public"
 IMG = OUT / "img"
@@ -107,11 +110,20 @@ dt{color:var(--text)}
 dd{margin:0}
 .ad{margin:28px 0;min-height:0}
 .prose{max-width:68ch}
+.prose p,.prose li{font-size:1.05rem}
+.prose h2{margin-top:36px}
+.prose ul{padding-left:22px}
+.byline{color:var(--muted);font-size:.9rem;margin:0 0 24px}
+.posts{list-style:none;padding:0;margin:0}
+.posts li{border-bottom:1px solid var(--line);padding:18px 0}
+.posts a.t{font:700 1.25rem Georgia,serif;color:var(--text)}
+.posts p{margin:6px 0 0;color:var(--muted)}
 footer.site{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 40px;color:var(--muted);font-size:.9rem}
 footer.site a{margin-right:18px}
 """
 
-TOP = []  # visible top-level sections, used by the menu and by sentences (filled in main)
+TOP = []        # visible top-level sections, used by the menu and by sentences (filled in main)
+ARTICLES = []   # blog articles found in the 'articles' folder (filled in main)
 
 
 # --------------------------------------------------------------- utilities
@@ -251,6 +263,36 @@ def image_score(thumb_file):
             + min(sat / 130, 1) * 0.20 + exposure * 0.15)
 
 
+PALETTE = {
+    "black": (15, 15, 20), "charcoal": (60, 62, 70), "gray": (128, 128, 128), "silver": (190, 192, 198),
+    "white": (240, 240, 240), "navy": (20, 30, 80), "deep blue": (30, 60, 150), "sky blue": (110, 170, 230),
+    "teal": (20, 130, 140), "turquoise": (60, 200, 190), "forest green": (30, 90, 50), "green": (70, 160, 70),
+    "lime": (160, 200, 60), "olive": (110, 110, 50), "yellow": (235, 200, 50), "gold": (200, 150, 40),
+    "orange": (235, 130, 40), "rust": (160, 70, 30), "red": (200, 40, 40), "crimson": (140, 20, 50),
+    "pink": (235, 150, 180), "magenta": (190, 40, 150), "purple": (110, 50, 160), "lavender": (170, 150, 220),
+    "brown": (100, 65, 40), "beige": (210, 190, 160),
+}
+
+
+def describe_picture(thumb_file):
+    """(main color names, 'dark' / 'balanced' / 'bright') from the small thumbnail."""
+    with Image.open(thumb_file) as im:
+        im = im.convert("RGB")
+        im.thumbnail((96, 96))
+        mean = ImageStat.Stat(im.convert("L")).mean[0]
+        quant = im.quantize(colors=6, method=Image.Quantize.MEDIANCUT)
+        palette = quant.getpalette()[:18]
+        counts = sorted(quant.getcolors() or [], reverse=True)
+    names = []
+    for _, index in counts:
+        rgb = palette[index * 3: index * 3 + 3]
+        name = min(PALETTE, key=lambda n: sum((a - b) ** 2 for a, b in zip(PALETTE[n], rgb)))
+        if name not in names:
+            names.append(name)
+    brightness = "dark" if mean < 75 else ("bright" if mean > 150 else "balanced")
+    return names[:3], brightness
+
+
 def add_scores(items):
     """Give every item a 'score' (cached in .cache/scores.json so only new pictures are measured)."""
     cache_file = CACHE_DIR / "scores.json"
@@ -262,15 +304,18 @@ def add_scores(items):
     for it in items:
         stamp = Path(it["thumb_file"]).stat().st_mtime
         entry = cache.get(it["thumb"])
-        if entry and entry[0] == stamp:
-            score = entry[1]
+        if entry and entry[0] == stamp and len(entry) >= 4:
+            score, colors, brightness = entry[1], entry[2], entry[3]
         else:
             try:
                 score = image_score(it["thumb_file"])
+                colors, brightness = describe_picture(it["thumb_file"])
             except Exception:
-                score = 0.0
-        fresh[it["thumb"]] = [stamp, score]
+                score, colors, brightness = 0.0, [], "balanced"
+        fresh[it["thumb"]] = [stamp, score, colors, brightness]
         it["score"] = score
+        it["colors"] = colors
+        it["brightness"] = brightness
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache_file.write_text(json.dumps(fresh), encoding="utf-8")
 
@@ -358,6 +403,8 @@ def layout(title, desc, body, path, current="", og_image=None, extra_head=""):
         mark = ' aria-current="page"' if current == sec["cat"] else ""
         nav.append(f'<a href="{sec_url(sec)}"{mark}>{esc(sec["name"])}</a>')
     nav.append('<a href="/how-to-set-wallpaper.html"%s>Guide</a>' % (' aria-current="page"' if current == "guide" else ""))
+    if ARTICLES:
+        nav.append('<a href="/blog.html"%s>Blog</a>' % (' aria-current="page"' if current == "blog" else ""))
     og = f'<meta property="og:image" content="{SITE_URL}{og_image}">' if og_image else ""
     ads = ""
     if ADSENSE_ID:
@@ -437,6 +484,11 @@ def home_page(items, featured):
         if desktop:
             body.append(grid(desktop, "desktop"))
         body.append(f'<p class="more"><a href="{sec_url(sec)}">See all {esc(sec["name"].lower())} wallpapers &rarr;</a></p>')
+    if ARTICLES:
+        rows = "".join(f'<li><a class="t" href="{a["url"]}">{esc(a["title"])}</a><p>{esc(a["summary"])}</p></li>'
+                       for a in ARTICLES[:3])
+        body.append(f'<h2>From the blog</h2><ul class="posts">{rows}</ul>'
+                    '<p class="more"><a href="/blog.html">Read all articles &rarr;</a></p>')
     new = sorted(items, key=lambda i: i["mtime"], reverse=True)
     for kind, cfg in KINDS.items():
         subset = [i for i in new if i["kind"] == kind][:HOME_NEW]
@@ -529,6 +581,11 @@ def image_page(it, items, top):
              else "a wide 16:9 shape that fits desktop monitors and laptops")
     about = (f"{it['title']} is a free {node_name.lower()} wallpaper created with AI. It has {shape}, "
              f"at {fw} by {fh} pixels, so it stays sharp on high-resolution displays.")
+    colors = it.get("colors") or []
+    mood = {"dark": "It is a dark picture, which pairs well with dark mode and looks rich on OLED screens.",
+            "bright": "It is a bright picture, which suits light themes and well-lit rooms.",
+            "balanced": "Its medium brightness works with both light and dark themes."}.get(it.get("brightness"), "")
+    palette_text = (f"The main colors are {join_words(colors)}. " if colors else "") + mood
     jsonld = json.dumps({
         "@context": "https://schema.org", "@type": "ImageObject",
         "name": title, "description": about,
@@ -551,6 +608,7 @@ def image_page(it, items, top):
 <dt>File</dt><dd>JPG, {mb:.1f} MB</dd>
 </dl>
 <p>{esc(about)}</p>
+<p>{esc(palette_text)}</p>
 <p>Free for personal use. Please read the <a href="/terms.html">terms</a> before sharing.</p>
 <!-- Ad slot: paste your AdSense unit here after approval -->
 </div>
@@ -562,45 +620,198 @@ def image_page(it, items, top):
                   extra_head=f'<script type="application/ld+json">{jsonld}</script>')
 
 
+# ----------------------------------------------------------------- articles
+def inline(text):
+    """Safe inline markup: **bold** and [text](/link or https://link)."""
+    out = esc(text)
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(r"\[([^\]]+)\]\((/[^)\s]*|https?://[^)\s]+)\)", r'<a href="\2">\1</a>', out)
+    return out
+
+
+def body_html(lines):
+    """## heading, ### subheading, - list item, blank line between paragraphs."""
+    parts, para, items = [], [], []
+
+    def flush():
+        if para:
+            parts.append("<p>" + inline(" ".join(para)) + "</p>")
+            para.clear()
+        if items:
+            parts.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            flush()
+        elif line.startswith("### "):
+            flush()
+            parts.append(f"<h3>{inline(line[4:])}</h3>")
+        elif line.startswith("## "):
+            flush()
+            parts.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("- "):
+            if para:
+                flush()
+            items.append(line[2:])
+        else:
+            if items:
+                flush()
+            para.append(line)
+    flush()
+    return "\n".join(parts)
+
+
+def parse_text_file(path):
+    """Header lines (TITLE:, SUMMARY:, DATE:, RELATED:) then a blank line, then the text."""
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
+    meta, index = {}, 0
+    while index < len(lines) and lines[index].strip():
+        match = re.match(r"^([A-Za-z]+)\s*:\s*(.*)$", lines[index].strip())
+        if match and match.group(1).lower() in ("title", "summary", "date", "related"):
+            meta[match.group(1).lower()] = match.group(2).strip()
+        elif index == 0:
+            meta["title"] = lines[0].strip()
+        index += 1
+    body = lines[index:]
+    return meta, body
+
+
+def load_articles():
+    found = []
+    if not ARTICLES_DIR.is_dir():
+        return found
+    for path in sorted(ARTICLES_DIR.glob("*.txt")):
+        meta, body = parse_text_file(path)
+        if not meta.get("title") or not any(line.strip() for line in body):
+            continue
+        stamp = date.fromtimestamp(path.stat().st_mtime).isoformat()
+        day = meta.get("date", "")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", day):
+            day = stamp
+        words = len(" ".join(body).split())
+        found.append({"slug": slugify(path.stem), "title": meta["title"], "summary": meta.get("summary", ""),
+                      "date": day, "related": meta.get("related", "").strip().lower(), "body": body,
+                      "words": words, "url": f"/blog/{slugify(path.stem)}.html"})
+    found.sort(key=lambda a: (a["date"], a["slug"]), reverse=True)
+    return found
+
+
+def article_page(article, items, featured):
+    related_html = ""
+    sec = next((s for s in TOP if s["cat"] == article["related"]), None)
+    if sec:
+        picks = (best([i for i in sec["items"] if i["kind"] == "phone"], 5, featured)
+                 + best([i for i in sec["items"] if i["kind"] == "desktop"], 2, featured))
+        if picks:
+            related_html = (f'<h2>More {esc(sec["label"])} wallpapers</h2><p class="more">'
+                            f'<a href="{sec_url(sec)}">Browse all {esc(sec["name"].lower())} wallpapers &rarr;</a></p>')
+            for kind in KINDS:
+                subset = [i for i in picks if i["kind"] == kind]
+                if subset:
+                    related_html += grid(subset, kind)
+    reading = max(1, round(article["words"] / 200))
+    body = (f'<p class="crumbs"><a href="/">Home</a> &rsaquo; <a href="/blog.html">Blog</a></p>'
+            f'<div class="prose"><h1>{esc(article["title"])}</h1>'
+            f'<p class="byline">By {esc(AUTHOR)} &middot; {esc(article["date"])} &middot; {reading} min read</p>'
+            f'{body_html(article["body"])}</div>{related_html}')
+    jsonld = json.dumps({
+        "@context": "https://schema.org", "@type": "Article", "headline": article["title"],
+        "datePublished": article["date"], "author": {"@type": "Person", "name": AUTHOR},
+        "publisher": {"@type": "Organization", "name": SITE_NAME}, "mainEntityOfPage": SITE_URL + article["url"],
+    })
+    desc = article["summary"] or f"{article['title']} - an article from {SITE_NAME}."
+    return layout(article["title"], desc, body, article["url"], "blog",
+                  extra_head=f'<script type="application/ld+json">{jsonld}</script>')
+
+
+def blog_page():
+    rows = "".join(
+        f'<li><a class="t" href="{a["url"]}">{esc(a["title"])}</a>'
+        f'<p>{esc(a["summary"])}</p><p class="byline">{esc(a["date"])}</p></li>' for a in ARTICLES)
+    body = (f'<p class="crumbs"><a href="/">Home</a> &rsaquo; Blog</p><h1>Blog</h1>'
+            f'<p class="lead">Guides and ideas about wallpapers, screens and making your devices look good.</p>'
+            f'<ul class="posts">{rows}</ul>')
+    return layout("Blog", f"Guides and articles about wallpapers, screen sizes and decorating your phone and desktop.",
+                  body, "/blog.html", "blog")
+
+
 def simple_page(title, desc, html_body, path):
     return layout(title, desc, f'<div class="prose"><h1>{esc(title)}</h1>{html_body}</div>', path)
 
 
 def guide_page():
     body = """
-<p class="lead">Short, step by step instructions for setting a downloaded wallpaper on your device.</p>
+<p class="lead">Clear, step by step instructions for setting a downloaded wallpaper on your phone, tablet or computer, and for choosing the right size.</p>
+
+<h2>Which size should I download?</h2>
+<p>Every picture page offers one full-size file. Phone wallpapers here have a tall 9:16 shape (for example 2160 by 3840 pixels),
+and desktop wallpapers have a wide 16:9 shape (for example 3840 by 2160 pixels, also called 4K). Most modern phones are a little
+taller than 9:16, so the phone picture is slightly cropped at the sides when you set it. That is normal. We keep the main subject in the
+middle so nothing important is lost. If you use a tablet, choose the desktop (wide) version in landscape and the phone (tall) version in portrait.</p>
+
 <h2>iPhone</h2>
-<p>Download the image, open the Photos app and find it. Tap the share button, choose Use as Wallpaper, then
-move and zoom the picture until it looks right. Tap Add and pick whether to use it for the Lock Screen, the
-Home Screen or both. Tall 9:16 wallpapers fit iPhones best.</p>
+<p>Download the image and open the Photos app. Open the picture, tap the share button and choose <strong>Use as Wallpaper</strong>.
+Move and zoom until it looks right, then tap <strong>Add</strong> and choose whether to use it for the Lock Screen, the Home Screen or both.
+You can also open Settings, tap Wallpaper, then Add New Wallpaper, then Photos. Turn off <strong>Perspective Zoom</strong> if you want the
+picture to stay still when you tilt the phone.</p>
+
 <h2>Android</h2>
-<p>Download the image, open the Gallery or Google Photos app and open the picture. Tap the three dots menu and
-choose Set as wallpaper (or Use as). Select Home screen, Lock screen or both, adjust the crop and confirm. The exact
-menu names differ a little between phone brands.</p>
+<p>Download the image, open it in Gallery or Google Photos, tap the three dots menu and choose <strong>Set as wallpaper</strong> (some phones say Use as).
+Pick Home screen, Lock screen or both, adjust the crop and confirm. On Samsung phones you can also go to Settings, Wallpaper and style, then
+Change wallpapers, then Gallery. On Google Pixel phones long press the home screen, choose Wallpaper and style, then pick the picture from your photos.
+The exact names differ a little between brands and Android versions.</p>
+
 <h2>Windows 10 and 11</h2>
-<p>Download the wide 16:9 version. Right click the downloaded file and choose Set as desktop background.
-You can also open Settings, go to Personalization, then Background, and browse to the picture. For the sharpest result,
-choose Fill as the fit option.</p>
+<p>Download the wide 16:9 version. Right click the downloaded file and choose <strong>Set as desktop background</strong>. You can also open
+Settings, go to Personalization, then Background, choose Picture and browse to the file. For the sharpest result choose <strong>Fill</strong> as the fit option.
+With two monitors, right click the picture in the Background settings and choose which monitor should use it, or pick Span to stretch one picture across both.</p>
+
 <h2>Mac</h2>
-<p>Download the image, right click it in Finder and choose Set Desktop Picture. Or open System Settings, choose Wallpaper
-and add the folder that holds your downloads.</p>
-<h2>Tips for sharp wallpapers</h2>
-<p>Pick a wallpaper with the same shape as your screen: phones are tall, monitors and laptops are wide. Dark wallpapers
-can save a little battery on OLED phones and are easier on the eyes at night. If a wallpaper looks soft, check that you
-downloaded the full resolution file from the picture page, not the small preview.</p>
+<p>Download the image, right click it in Finder and choose <strong>Set Desktop Picture</strong>. Or open System Settings, choose Wallpaper, click Add Photo
+and select the file. Choose Fill Screen if you see empty borders.</p>
+
+<h2>Tips for sharp, good-looking wallpapers</h2>
+<ul>
+<li>Match the shape to your screen: tall pictures for phones, wide pictures for monitors and laptops.</li>
+<li>Always download the full-size file from the picture page, not the small preview. A blurry result usually means the preview was used.</li>
+<li>Dark wallpapers are easy on the eyes at night and can look especially deep on OLED screens.</li>
+<li>Keep the lock screen simple. Pictures with calm space near the top leave room for the clock and notifications.</li>
+<li>Busy pictures can make icons hard to read. For a crowded home screen choose a calmer picture, or use a busy one on the lock screen only.</li>
+</ul>
+
+<h2>Questions</h2>
+<h3>Why does my wallpaper look blurry?</h3>
+<p>The most common reasons are using the small preview instead of the full file, or choosing a picture whose shape does not match your screen so it is stretched.
+Download the full-size file and use the Fill or Crop option, not Stretch.</p>
+<h3>Can I use these wallpapers for anything?</h3>
+<p>They are free for personal use, such as phone and desktop backgrounds. Please read our <a href="/terms.html">terms</a> before sharing or using them in other projects.</p>
+<h3>Are the pictures real photographs?</h3>
+<p>No. They are created with AI image tools, and each picture is checked by a person before we publish it.</p>
 """ + (f"<p>Browse more: {category_links(' wallpapers')}.</p>" if TOP else "")
-    return layout("How to set a wallpaper", "Step by step guide to setting a wallpaper on iPhone, Android, Windows and Mac.",
+    return layout("How to set a wallpaper", "Step by step guide to setting a wallpaper on iPhone, Android, Windows and Mac, and how to choose the right size.",
                   f'<div class="prose"><h1>How to set a wallpaper</h1>{body}</div>',
                   "/how-to-set-wallpaper.html", "guide")
+
+
+def about_page():
+    if ABOUT_FILE.is_file():
+        meta, body = parse_text_file(ABOUT_FILE)
+        if meta.get("title") and any(line.strip() for line in body):
+            return simple_page(meta["title"], meta.get("summary") or f"About {SITE_NAME}.",
+                               body_html(body), "/about.html")
+    return simple_page("About", f"About {SITE_NAME}.", f"""
+<p>{SITE_NAME} is a free collection of {topics().lower()} wallpapers for phones and desktops.
+Every image is created with AI image generation tools. Each picture is looked at by a person before it is published,
+and pictures with distorted details are thrown away.</p>
+<p>The wallpapers are free to download. The site is supported by advertising.</p>""", "/about.html")
 
 
 def static_pages():
     year = date.today().year
     return {
-        "about.html": simple_page("About", f"About {SITE_NAME}.", f"""
-<p>{SITE_NAME} is a free collection of {topics().lower()} wallpapers for phones and desktops.
-Every image is created with AI image generation tools, then checked and sized for common screens.</p>
-<p>The wallpapers are free to download. The site is supported by advertising.</p>""", "/about.html"),
+        "about.html": about_page(),
         "contact.html": simple_page("Contact", f"Contact {SITE_NAME}.", f"""
 <p>Questions, takedown requests or feedback? Write to
 <a href="mailto:{esc(CONTACT_EMAIL)}">{esc(CONTACT_EMAIL)}</a>.</p>""", "/contact.html"),
@@ -670,6 +881,7 @@ def main():
     if hidden:
         print(f"Not shown on the menu yet (needs {MIN_IMAGES_TO_SHOW} images): " + ", ".join(hidden))
 
+    ARTICLES[:] = load_articles()
     prune(items)
     clean_output()
     write(OUT / "style.css", CSS.strip() + "\n")
@@ -688,6 +900,13 @@ def main():
     for it in items:
         write(OUT / it["page"].lstrip("/"), image_page(it, items, top))
         urls.append(it["page"])
+    if ARTICLES:
+        write(OUT / "blog.html", blog_page())
+        urls.append("/blog.html")
+        for article in ARTICLES:
+            write(OUT / article["url"].lstrip("/"), article_page(article, items, featured))
+            urls.append(article["url"])
+        print(f"{len(ARTICLES)} blog articles published.")
     for name, text in static_pages().items():
         write(OUT / name, text)
     write(OUT / "sitemap.xml", sitemap(urls))

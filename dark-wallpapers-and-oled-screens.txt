@@ -1,0 +1,36 @@
+TITLE: Dark wallpapers and OLED screens: what really changes
+SUMMARY: Do dark wallpapers save battery? A calm, honest look at OLED and LCD screens and how to pick a dark wallpaper that looks good.
+RELATED: space
+
+Dark wallpapers are very popular, and you often read that they save battery. The truth is more modest than the claims you see online, but dark wallpapers still have real advantages. Here is what actually happens.
+
+## OLED and LCD work differently
+
+An **OLED** screen makes its own light, pixel by pixel. When a pixel is black, it is switched off. An **LCD** screen has one backlight behind all the pixels. A black pixel on an LCD blocks the light, but the backlight stays on.
+
+That difference is the reason dark pictures can look deeper on OLED. Black really is black, with no glow. On an LCD, black looks more like a very dark gray.
+
+## Do dark wallpapers save battery?
+
+On an OLED phone, a dark wallpaper uses a little less power than a bright one, because fewer pixels are lit. On an LCD phone, the wallpaper makes no meaningful difference, because the backlight is on either way.
+
+Even on OLED, the saving is small in daily life. You only see the wallpaper on the lock screen and the home screen. As soon as you open an app, the app covers it. The things that use most of the battery are screen brightness, how long the screen is on, and what apps are doing. If you want to save power, lower the brightness or use dark mode in your apps. A dark wallpaper is a nice extra, not a battery fix.
+
+## Why people like dark wallpapers anyway
+
+- **They are comfortable at night.** A dark screen gives off less glare in a dark room.
+- **They make icons and text easy to read.** White labels stand out well on a dark picture.
+- **They feel rich.** Deep blues, blacks and glowing lights look dramatic, especially on OLED.
+
+## What about burn-in?
+
+Burn-in is a faint ghost image that can appear on OLED screens when the same bright element is shown in the same place for a very long time. A normal wallpaper that you change now and then is not something most people need to worry about. If you are concerned, change your wallpaper from time to time and avoid very bright static pictures on a screen that stays on all day.
+
+## Choosing a good dark wallpaper
+
+- Look for pictures with a **real subject**, such as a planet, a mountain or a glowing city, rather than a flat black screen. They look more interesting every time you unlock your phone.
+- Choose **calm space** at the top for the clock and at the bottom for icons.
+- Prefer **soft color** over harsh bright patches, which can feel tiring on a small screen.
+- Check the picture on your own phone. Some dark pictures crush the shadows on cheaper screens, so a slightly lighter picture can look better.
+
+If you like dark pictures, our [space wallpapers](/space.html) are a good place to start. Many of them use deep blues and purples with a few glowing details.
