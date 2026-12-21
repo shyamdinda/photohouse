@@ -41,5 +41,13 @@ dt{color:var(--text)}
 dd{margin:0}
 .ad{margin:28px 0;min-height:0}
 .prose{max-width:68ch}
+.prose p,.prose li{font-size:1.05rem}
+.prose h2{margin-top:36px}
+.prose ul{padding-left:22px}
+.byline{color:var(--muted);font-size:.9rem;margin:0 0 24px}
+.posts{list-style:none;padding:0;margin:0}
+.posts li{border-bottom:1px solid var(--line);padding:18px 0}
+.posts a.t{font:700 1.25rem Georgia,serif;color:var(--text)}
+.posts p{margin:6px 0 0;color:var(--muted)}
 footer.site{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 40px;color:var(--muted);font-size:.9rem}
 footer.site a{margin-right:18px}
