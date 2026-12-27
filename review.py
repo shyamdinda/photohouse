@@ -403,8 +403,15 @@ main{padding:16px 20px}
 .card input[type=checkbox]{position:absolute;top:16px;left:16px;width:20px;height:20px}
 .row{display:flex;gap:6px}.row button{flex:1;padding:7px 6px;font-size:.85rem}
 pre{background:#0b0f16;padding:12px;border-radius:6px;white-space:pre-wrap;max-height:260px;overflow:auto;display:none}
-#zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;cursor:zoom-out;z-index:20}
-#zoom img{max-width:96vw;max-height:96vh}
+#zoom{position:fixed;inset:0;background:#05080d;display:none;flex-direction:column;z-index:20}
+#zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:#171e2b;border-bottom:1px solid #273044}
+#zbar button{padding:7px 12px}
+#zinfo{color:#93a0b5;font-size:.9rem;margin-right:auto;padding-left:6px}
+#zstage{position:relative;flex:1;overflow:hidden;cursor:grab;touch-action:none}
+#zstage.drag{cursor:grabbing}
+#zimg{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;image-rendering:auto}
+#zload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#93a0b5}
+#zhelp{color:#6f7c92;font-size:.8rem;padding:4px 14px 8px;background:#0b0f16}
 .panel{background:#171e2b;border-radius:8px;padding:18px;max-width:640px}
 .panel label{display:block;margin:12px 0 4px;color:#93a0b5}
 .drop{border:2px dashed #3a465e;border-radius:8px;padding:28px;text-align:center;margin:14px 0;color:#93a0b5}
@@ -426,7 +433,21 @@ ul.results{list-style:none;padding:0;margin:14px 0}ul.results li{margin:4px 0}
 <pre id="log"></pre>
 <div id="content"></div>
 </main>
-<div id="zoom"><img alt=""></div>
+<div id="zoom">
+<div id="zbar">
+<span id="zinfo"></span>
+<button class="tab" id="zprev" title="Previous (left arrow)">&lsaquo; Prev</button>
+<button class="tab" id="znext" title="Next (right arrow)">Next &rsaquo;</button>
+<button class="tab" id="zout" title="Zoom out (-)">&minus;</button>
+<button class="tab" id="zfit" title="Fit to screen (0)">Fit</button>
+<button class="tab" id="z100" title="Actual pixels (1)">100%</button>
+<button class="tab" id="zin" title="Zoom in (+)">+</button>
+<span id="zactions"></span>
+<button class="tab" id="zclose" title="Close (Esc)">Close &times;</button>
+</div>
+<div id="zstage"><img id="zimg" alt=""><span id="zload"></span></div>
+<div id="zhelp">Scroll to zoom, drag to move, double-click to switch between Fit and 100%. Keys: left and right arrows, + and -, 0 = fit, 1 = 100%, A = approve, R = reject, Esc = close.</div>
+</div>
 <script>
 const $=s=>document.querySelector(s);
 const st={tab:'review',cat:'',sub:'',kind:'',q:'',sort:'new',page:1,per:60,meta:null,list:{items:[],total:0,pages:1,page:1},sel:new Set()};
@@ -513,7 +534,7 @@ function card(i){
   const box=h('input',{type:'checkbox',checked:st.sel.has(i.id),onchange:e=>{
     if(e.target.checked)st.sel.add(i.id);else st.sel.delete(i.id);renderList(true);}});
   const img=h('img',{loading:'lazy',src:src,alt:i.name});
-  img.onclick=()=>{$('#zoom img').src=src;$('#zoom').style.display='flex';};
+  img.onclick=()=>openViewer(i.id);
   const row=h('div',{class:'row'});
   if(st.tab==='review'){
     row.append(h('button',{class:'ok',onclick:()=>one('approve',i)},'Approve'),h('button',{class:'no',onclick:()=>one('reject',i)},'Reject'));
@@ -621,7 +642,101 @@ $('#pubbtn').onclick=async()=>{
   log.textContent=res.message; b.disabled=false; b.textContent='Publish changes';
   loadMeta();
 };
-$('#zoom').onclick=()=>{$('#zoom').style.display='none'};
+/* ---------------- full-size viewer with zoom ---------------- */
+const V={open:false,id:null,s:1,x:0,y:0,w:0,h:0,drag:null};
+function vItems(){return st.list.items;}
+function vIndex(){return vItems().findIndex(i=>i.id===V.id);}
+function fullUrl(id){return '/full?'+(st.tab==='pub'?'src=pub&':'')+'id='+encodeURIComponent(id);}
+function applyView(){
+  const img=$('#zimg');
+  img.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
+  $('#zinfo').textContent=(V.w?V.w+' x '+V.h+' px   ':'')+Math.round(V.s*100)+'%   '+(vIndex()+1)+' of '+vItems().length+'   '+(V.id||'');
+}
+function fitView(){
+  const st_=$('#zstage'); const sw=st_.clientWidth, sh=st_.clientHeight;
+  if(!V.w)return;
+  V.s=Math.min(sw/V.w,sh/V.h);
+  V.x=(sw-V.w*V.s)/2; V.y=(sh-V.h*V.s)/2;
+  applyView();
+}
+function zoomAt(factor,cx,cy){
+  const st_=$('#zstage'); if(cx===undefined){cx=st_.clientWidth/2;cy=st_.clientHeight/2;}
+  const ns=Math.min(12,Math.max(0.02,V.s*factor)); const k=ns/V.s;
+  V.x=cx-(cx-V.x)*k; V.y=cy-(cy-V.y)*k; V.s=ns; applyView();
+}
+function actualSize(cx,cy){
+  const st_=$('#zstage'); if(cx===undefined){cx=st_.clientWidth/2;cy=st_.clientHeight/2;}
+  const k=1/V.s; V.x=cx-(cx-V.x)*k; V.y=cy-(cy-V.y)*k; V.s=1; applyView();
+}
+function showViewerItem(){
+  const items=vItems(); const it=items.find(i=>i.id===V.id); if(!it){closeViewer();return;}
+  V.w=0;V.h=0;
+  const img=$('#zimg'); img.style.visibility='hidden'; $('#zload').textContent='Loading full size...';
+  img.onload=()=>{V.w=img.naturalWidth;V.h=img.naturalHeight;$('#zload').textContent='';img.style.visibility='visible';fitView();};
+  img.onerror=()=>{$('#zload').textContent='Could not load this picture.';};
+  img.src=fullUrl(it.id);
+  const box=$('#zactions'); box.innerHTML='';
+  if(st.tab==='review'){
+    box.append(h('button',{class:'ok',onclick:()=>viewerAct('approve')},'Approve (A)'),h('button',{class:'no',onclick:()=>viewerAct('reject')},'Reject (R)'));
+  } else {
+    box.append(h('button',{class:'star'+(it.featured?' on':''),onclick:()=>viewerStar()},it.featured?'\u2605 Starred':'\u2606 Star'));
+  }
+  applyView();
+}
+function openViewer(id){V.open=true;V.id=id;$('#zoom').style.display='flex';showViewerItem();}
+function closeViewer(){V.open=false;$('#zoom').style.display='none';$('#zimg').removeAttribute('src');}
+function step(delta){
+  const items=vItems(); const n=vIndex()+delta;
+  if(n>=0&&n<items.length){V.id=items[n].id;showViewerItem();}
+}
+async function viewerAct(kind){
+  const items=vItems(); const idx=vIndex(); if(idx<0)return;
+  const it=items[idx];
+  const res=await post('/api/'+kind,{id:it.id});
+  if(!res.ok){alert(res.message);return;}
+  items.splice(idx,1);
+  st.list.total=Math.max(0,st.list.total-1);
+  if(!items.length){closeViewer();refresh();return;}
+  V.id=items[Math.min(idx,items.length-1)].id;
+  renderList(true); showViewerItem(); loadMeta();
+}
+async function viewerStar(){
+  const it=vItems()[vIndex()]; if(!it)return;
+  const res=await post('/api/feature',{id:it.id,on:!it.featured});
+  if(!res.ok){alert(res.message);return;}
+  it.featured=!it.featured; renderList(true); showViewerItem(); loadMeta();
+}
+const stage=$('#zstage');
+stage.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+stage.addEventListener('pointerdown',e=>{V.drag={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};stage.classList.add('drag');stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{if(!V.drag)return;V.x=V.drag.vx+(e.clientX-V.drag.x);V.y=V.drag.vy+(e.clientY-V.drag.y);applyView();});
+stage.addEventListener('pointerup',()=>{V.drag=null;stage.classList.remove('drag');});
+stage.addEventListener('dblclick',e=>{const r=stage.getBoundingClientRect();
+  if(Math.abs(V.s-1)<0.01)fitView();else actualSize(e.clientX-r.left,e.clientY-r.top);});
+$('#zin').onclick=()=>zoomAt(1.4);
+$('#zout').onclick=()=>zoomAt(1/1.4);
+$('#zfit').onclick=()=>fitView();
+$('#z100').onclick=()=>actualSize();
+$('#zprev').onclick=()=>step(-1);
+$('#znext').onclick=()=>step(1);
+$('#zclose').onclick=closeViewer;
+window.addEventListener('resize',()=>{if(V.open&&Math.abs(V.s)<=0.0001)fitView();});
+document.addEventListener('keydown',e=>{
+  if(!V.open)return;
+  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
+  const k=e.key;
+  if(k==='Escape')closeViewer();
+  else if(k==='ArrowRight')step(1);
+  else if(k==='ArrowLeft')step(-1);
+  else if(k==='+'||k==='=')zoomAt(1.4);
+  else if(k==='-'||k==='_')zoomAt(1/1.4);
+  else if(k==='0')fitView();
+  else if(k==='1')actualSize();
+  else if((k==='a'||k==='A')&&st.tab==='review')viewerAct('approve');
+  else if((k==='r'||k==='R')&&st.tab==='review')viewerAct('reject');
+  else return;
+  e.preventDefault();
+});
 loadMeta().then(loadList);
 </script></body></html>
 """
@@ -668,6 +783,15 @@ class Handler(BaseHTTPRequestHandler):
                 for item in chunk:
                     item["featured"] = item["id"] in starred
             self.send_json({"items": chunk, "total": len(found), "page": page, "pages": pages, "per": per})
+        elif url.path == "/full":
+            item_id = query.get("id", "")
+            path = resolve_in(ORIGINALS if query.get("src") == "pub" else PENDING, item_id)
+            if not path:
+                self.send(404, "Not found", "text/plain")
+                return
+            ctype = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                     ".webp": "image/webp"}.get(path.suffix.lower(), "application/octet-stream")
+            self.send(200, path.read_bytes(), ctype)
         elif url.path == "/preview":
             item_id = query.get("id", "")
             published = query.get("src") == "pub"

@@ -62,6 +62,21 @@ def idea_parts(text):
     return slugify(" ".join(text.split()[:5])), text.strip()
 
 
+def fallback_cfg(name, short, parent_name=None):
+    """For a category with no ideas: use its title and short text, and let the lights, angles and
+    styles supply the variety. Names get a number so the tool never runs out."""
+    theme = short.strip().rstrip(".") or name.lower()
+    if parent_name:
+        if short.strip():
+            theme = f"{name.lower()}, a {parent_name.lower()} theme, {theme}"
+        else:
+            theme = f"{name.lower()}, {parent_name.lower()} theme"
+    cfg = dict(GENERIC)
+    cfg["subjects"] = [(slugify(name) or "scene", theme)]
+    cfg["endless"] = True
+    return cfg
+
+
 def units():
     """Everything that can make prompts: list of (category, sub or None, settings)."""
     result = []
@@ -80,11 +95,17 @@ def units():
             subjects += [idea_parts(i) for i in node.ideas]
             cfg["subjects"] = subjects
             result.append((key, None, cfg))
+        else:
+            result.append((key, None, fallback_cfg(node.name, node.short)))
         for skey, sub in node.subs.items():
-            if sub.ideas and sub.status == "on":
+            if sub.status != "on":
+                continue
+            if sub.ideas:
                 cfg = dict(GENERIC)
                 cfg["subjects"] = [idea_parts(i) for i in sub.ideas]
                 result.append((key, skey, cfg))
+            else:
+                result.append((key, skey, fallback_cfg(sub.name, sub.short, node.name)))
     return result
 
 
@@ -115,41 +136,53 @@ def save_cursor(value):
 def describe():
     """Lines that say which categories make images and which do not (for the start of auto.py)."""
     lines = []
-    ready = {(c, s) for c, s, _ in units()}
+    ready = {(c, sb): cfg for c, sb, cfg in units()}
     for key, node in load_categories().items():
-        has_recipe = key in RECIPES or node.ideas
         if node.status == "off":
             lines.append(f"  {node.name}: OFF (hidden, no new images)")
-        elif node.status == "pause":
+            continue
+        if node.status == "pause":
             lines.append(f"  {node.name}: PAUSED (shown on the site, no new images)")
-        elif (key, None) in ready:
-            lines.append(f"  {node.name}: ON, makes images")
-        elif has_recipe or any(sub.ideas for sub in node.subs.values()):
-            lines.append(f"  {node.name}: ON")
+            continue
+        cfg = ready.get((key, None))
+        if cfg is not None and cfg.get("endless"):
+            lines.append(f"  {node.name}: ON, makes images from its title (add IDEAS in categories.txt for more variety)")
         else:
-            lines.append(f"  {node.name}: ON but has no IDEAS in categories.txt, so no automatic images "
-                         "(use my_prompts.txt)")
+            lines.append(f"  {node.name}: ON, makes images")
+        for skey, sub in node.subs.items():
+            if sub.status != "on":
+                lines.append(f"      - {sub.name}: {sub.status.upper()}")
+            elif ready.get((key, skey), {}).get("endless"):
+                lines.append(f"      - {sub.name}: ON, makes images from its title")
+            else:
+                lines.append(f"      - {sub.name}: ON, makes images")
     return lines
 
 
 # ----------------------------------------------------------------- building
+def compose(cfg, subject, variant, kind, rng):
+    parts = [subject[1], variant[1], rng.choice(cfg["extras"])]
+    if cfg.get("angles"):
+        parts.append(rng.choice(cfg["angles"]))
+    parts.append(COMPOSITION[kind])
+    parts.append(rng.choice(cfg.get("styles") or [cfg["suffix"]]))
+    return ", ".join(parts)
+
+
 def build(category, sub, kind, cfg, used, rng):
     """Return (name, prompt) for one new image, or None if every combination is used."""
     combos = [(s, v) for s in cfg["subjects"] for v in cfg["variants"]]
     rng.shuffle(combos)
     prefix = f"{category}/{sub}/{kind}" if sub else f"{category}/{kind}"
-    for subject, variant in combos:
-        name = f"{subject[0]}-{variant[0]}"
-        key = f"{prefix}/{name}"
-        if key in used:
-            continue
-        used.add(key)
-        parts = [subject[1], variant[1], rng.choice(cfg["extras"])]
-        if cfg.get("angles"):
-            parts.append(rng.choice(cfg["angles"]))
-        parts.append(COMPOSITION[kind])
-        parts.append(rng.choice(cfg.get("styles") or [cfg["suffix"]]))
-        return name, ", ".join(parts)
+    rounds = range(1, 100000) if cfg.get("endless") else range(1, 2)
+    for number in rounds:
+        for subject, variant in combos:
+            name = f"{subject[0]}-{variant[0]}" + (f"-{number}" if number > 1 else "")
+            key = f"{prefix}/{name}"
+            if key in used:
+                continue
+            used.add(key)
+            return name, compose(cfg, subject, variant, kind, rng)
     return None
 
 
