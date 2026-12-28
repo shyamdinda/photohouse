@@ -81,7 +81,7 @@ person for distorted details before we publish it. Every picture comes in a tall
 phones and a wide 16:9 version for desktop monitors. Choose a calm, natural scene for your home
 screen, or a bold close-up for your lock screen, and download the full-size file for the sharpest
 result.
-STATUS: PAUSE 
+STATUS: ON
 IDEAS:
 - red-fox-forest | a red fox standing on a mossy log in an autumn forest, golden leaves falling, soft misty morning light, sharp detailed fur
 - snowy-owl | a snowy owl perched on a snow-covered branch, soft falling snow, blurred pale blue forest behind, detailed feathers
