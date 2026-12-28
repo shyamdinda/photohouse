@@ -42,7 +42,7 @@ picture for phones and a wide 16:9 picture for desktop monitors, so it fits your
 awkward cropping. Calm, open scenes like these work well behind icons and widgets, and they are easy
 on the eyes during a long day at the screen. Pick a scene that matches your mood, download the full-
 size file and set it as your background.
-STATUS: ON
+STATUS: PAUSE 
 
 ===== ক্যাটাগরি =====
 KEY: space
@@ -55,7 +55,7 @@ publish it. Deep blues, purples and glowing details make these pictures look esp
 mode and on OLED phone screens. Every picture has a tall 9:16 version for phones and a wide 16:9
 version for desktop monitors. If you like a dramatic, quiet background that keeps icons easy to
 read, this collection is a good place to start.
-STATUS: ON
+STATUS: PAUSE 
 
 ===== ক্যাটাগরি =====
 KEY: christmas-new-year
@@ -81,7 +81,7 @@ person for distorted details before we publish it. Every picture comes in a tall
 phones and a wide 16:9 version for desktop monitors. Choose a calm, natural scene for your home
 screen, or a bold close-up for your lock screen, and download the full-size file for the sharpest
 result.
-STATUS: ON
+STATUS: PAUSE 
 IDEAS:
 - red-fox-forest | a red fox standing on a mossy log in an autumn forest, golden leaves falling, soft misty morning light, sharp detailed fur
 - snowy-owl | a snowy owl perched on a snow-covered branch, soft falling snow, blurred pale blue forest behind, detailed feathers
@@ -119,3 +119,161 @@ DESCRIPTION:
 STATUS: ON
 IDEAS:
 -
+===== ক্যাটাগরি =====
+KEY: abstract-minimal
+TITLE: Abstract & Minimal
+SHORT: Soft gradients, flowing shapes and calm minimal designs created by AI.
+DESCRIPTION: Our abstract and minimal wallpapers use soft gradients, flowing waves, layered paper shapes, glass
+spheres and thin glowing lines. They are digital artworks created with AI image tools, and each
+picture is checked by a person before it is published. Clean backgrounds with calm space make icons
+and widgets easy to read, so these pictures work especially well on a busy home screen. Phone
+wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. Choose soft colors
+for a relaxed feeling or deep colors for a bolder look.
+STATUS: ON
+IDEAS:
+- flowing-gradient-waves | smooth flowing waves of color blending from deep blue to soft pink, silky layers, clean minimal background
+- liquid-marble | swirling liquid marble pattern in teal, gold and white with a glossy fluid texture
+- soft-gradient-sky | very soft smooth gradient blending peach, lavender and pale blue, calm and minimal
+- geometric-layers | layered geometric shapes in muted earth tones with soft shadows, clean paper-cut look
+- paper-cut-mountains | layered paper-cut mountain silhouettes in soft gradient colors, minimal and calm
+- glass-orbs | translucent glass spheres floating over a soft gradient with subtle reflections, minimal
+- neon-lines | thin glowing neon lines curving across a dark background, minimal and elegant
+- sand-ripples | smooth sand dune ripples seen from above in warm beige tones, minimalist texture
+- ink-in-water | colorful ink clouds spreading in clear water, soft and dreamy macro
+- circle-sun-hills | large soft circle sun over minimal layered hills in warm gradient colors
+- silk-folds | flowing silk fabric folds in deep emerald and gold with soft light
+- ribbon-aurora | smooth ribbons of green and violet light on a dark background, minimal
+ 
+===== ক্যাটাগরি =====
+KEY: fantasy
+TITLE: Fantasy
+SHORT: Dreamlike worlds, glowing forests and magical landscapes created by AI.
+DESCRIPTION: Our fantasy wallpapers show dreamlike worlds: floating islands above the clouds, glowing forests,
+castles on high cliffs, crystal caves and villages lit by lanterns. They are digital artworks
+created with AI image tools, and each picture is checked by a person before it is published. The
+scenes are built around quiet, readable layouts so they look good behind icons and widgets. Phone
+wallpapers use a tall 9:16 shape and desktop wallpapers use a wide 16:9 shape. If you like magical,
+colorful landscapes, this is the collection for you.
+STATUS: ON
+IDEAS:
+- floating-islands | floating islands with waterfalls and green trees above a sea of clouds
+- glowing-forest | enchanted forest with glowing mushrooms, fireflies and soft blue mist
+- castle-on-cliff | fairytale castle on a high cliff above the clouds at sunrise
+- crystal-cave | vast cave filled with glowing blue and purple crystals reflecting in still water
+- distant-dragon | a distant dragon flying over snowy mountains at sunset, small silhouette in a huge sky
+- moonlit-bridge | ancient stone bridge over a misty valley under a giant moon
+- lantern-village | hillside fantasy village with warm glowing lanterns at dusk
+- tree-of-light | giant ancient tree with softly glowing leaves in a quiet valley
+- waterfall-portal | glowing magical doorway of light behind a waterfall in a forest
+- cloud-whale | a giant whale swimming through the clouds at sunset, dreamy atmosphere
+- overgrown-ruins | ancient overgrown stone ruins with vines and shafts of golden light
+- starry-lake | magical lake reflecting a sky full of colorful stars and floating lights
+ 
+===== ক্যাটাগরি =====
+KEY: flowers
+TITLE: Flowers
+SHORT: Blossoms, gardens and close-up petals, created by AI.
+DESCRIPTION: Our flower wallpapers bring blossoms and gardens to your screen: cherry blossom branches, lavender
+fields, sunflowers, roses covered in dew, lotus ponds, marigolds and wildflower meadows. They are
+digital artworks created with AI image tools, and each picture is checked by a person for distorted
+petals and details before it is published. Close-ups look especially good on a phone lock screen,
+and wide gardens suit a desktop. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a
+wide 16:9 shape.
+STATUS: ON
+IDEAS:
+- cherry-blossom-branch | blooming cherry blossom branches against a soft blue sky, delicate petals
+- lavender-rows | rows of blooming lavender in warm evening light
+- sunflower-field | field of sunflowers facing the sun under a bright sky
+- rose-dewdrops | close-up of a rose with dewdrops on its petals, soft blurred background
+- tulip-field | colorful rows of tulips stretching to the horizon
+- wildflower-meadow | meadow full of wildflowers with soft hills in the distance
+- lotus-pond | pink lotus flowers floating on a calm pond with large green leaves
+- orchid-macro | close-up of a delicate orchid with a soft blurred background
+- hydrangea-bush | lush blue and purple hydrangea blooms in soft light
+- poppy-field | red poppy field swaying in a gentle breeze under a sunset sky
+- marigold-garden | bright orange marigold flowers in a garden, close-up, warm light
+- magnolia-spring | magnolia tree in bloom with soft pastel petals
+ 
+===== সাব-ক্যাটাগরি =====
+KEY: mountains
+PARENT: nature
+TITLE: Mountains
+SHORT: Snowy peaks, alpine lakes and misty ridges, created by AI.
+DESCRIPTION: Our mountain wallpapers show snowy peaks above still lakes, layers of misty ridges, alpine meadows
+at sunrise and quiet slopes covered in pine trees. They are digital artworks created with AI image
+tools, and each picture is checked by a person before it is published. Wide scenes suit desktop
+monitors, and tall scenes with open sky leave room for the clock and notifications on a phone.
+STATUS: PAUSE 
+IDEAS:
+- snowy-peaks-lake | snow-capped peaks above a still alpine lake with a perfect reflection
+- misty-ridges | many layers of mountain ridges fading into soft morning mist
+- alpine-meadow | green alpine meadow with wildflowers below tall rocky peaks
+- sunrise-summit | first sunlight touching the tip of a tall mountain summit above the clouds
+- rocky-peaks-clouds | dramatic rocky peaks with clouds moving through the valleys
+- mountain-mirror-lake | small mountain lake mirroring the surrounding peaks at dawn
+- snowy-pine-slopes | snow-covered pine trees on a steep mountain slope in soft light
+- glacier-ridge | glacier and jagged ridge under a deep blue sky
+ 
+===== সাব-ক্যাটাগরি =====
+KEY: oceans-beaches
+PARENT: nature
+TITLE: Oceans & Beaches
+SHORT: Waves, shorelines and tropical beaches, created by AI.
+DESCRIPTION: Our ocean and beach wallpapers show turquoise lagoons, glassy waves, sunset shorelines, rocky coasts
+and quiet palm beaches. They are digital artworks created with AI image tools, and each picture is
+checked by a person before it is published. The cool blues and warm sunset colors are easy on the
+eyes and work well behind icons. Phone wallpapers use a tall 9:16 shape and desktop wallpapers use a
+wide 16:9 shape.
+STATUS: PAUSE 
+IDEAS:
+- aerial-tropical-beach | tropical beach seen from above with turquoise water and white sand
+- crashing-waves | powerful waves breaking on dark rocks with white spray
+- sunset-shoreline | calm shoreline at sunset with soft reflections on wet sand
+- turquoise-lagoon | clear turquoise lagoon with a tiny green island
+- sea-foam-closeup | close-up of sea foam sliding over wet sand with gentle light
+- palm-beach-dusk | quiet beach with leaning palm trees at dusk
+- cliffs-and-sea | tall coastal cliffs above a deep blue sea in morning light
+- lighthouse-coast | lighthouse on a rocky coast under dramatic clouds
+ 
+===== সাব-ক্যাটাগরি =====
+KEY: forests
+PARENT: nature
+TITLE: Forests
+SHORT: Quiet woods, sunbeams and mossy paths, created by AI.
+DESCRIPTION: Our forest wallpapers show sunbeams in tall woods, mossy stones, ferns, winding rivers under the
+trees and rain falling on green leaves. They are digital artworks created with AI image tools, and
+each picture is checked by a person before it is published. The calm green tones are restful on a
+desktop, and tall scenes with open space look good on a phone lock screen.
+STATUS: PAUSE 
+IDEAS:
+- sunbeam-forest | tall trees with golden sunbeams cutting through morning mist
+- mossy-woods | moss-covered stones and tree roots in a quiet green woodland
+- pine-fog-forest | dark pine forest wrapped in soft fog
+- rainforest-canopy | dense rainforest canopy with giant ferns and hanging vines
+- bamboo-path | narrow path through a tall bamboo forest with soft green light
+- fern-closeup | close-up of green ferns covered in dew with blurred forest behind
+- forest-river | clear river winding between mossy rocks under tall trees
+- rain-on-leaves | rain falling on glossy green forest leaves, fresh and calm
+ 
+===== সাব-ক্যাটাগরি =====
+KEY: autumn-winter
+PARENT: nature
+TITLE: Autumn & Winter
+SHORT: Golden leaves, frost and snowy landscapes, created by AI.
+DESCRIPTION: Our autumn and winter wallpapers show golden maple lanes, foggy autumn forests, falling leaves on
+rivers, frost on leaves, frozen lakes and snow-covered pines. They are digital artworks created with
+AI image tools, and each picture is checked by a person before it is published. Warm autumn colors
+and cool winter blues suit the change of seasons, and the pictures keep calm space for icons and
+widgets.
+STATUS: PAUSE 
+IDEAS:
+- maple-lane | lane lined with maple trees in red, orange and gold leaves
+- golden-lake-autumn | calm lake surrounded by golden autumn trees with a mirror reflection
+- frozen-lake-pines | frozen lake with snow-covered pine trees on the shore
+- frost-leaves | close-up of frost crystals on fallen leaves in soft morning light
+- snowy-mountain-road | quiet winding road through snowy hills at sunrise
+- aurora-snowfield | open snowfield under a sky of green and violet northern lights
+- ice-crystals | macro view of ice crystals on a frozen surface with soft blue light
+- leaves-on-river | fallen autumn leaves floating on a slow forest river
+- foggy-autumn-forest | autumn forest with warm colors fading into thick fog
+- snowfall-pines | gentle snowfall over a dark pine forest at dusk
