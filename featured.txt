@@ -1,5 +1,6 @@
 # Pictures you starred (shown first on the home page). Managed by review.py.
 animals/desktop/fawn-wildflower-meadow.png
+animals/desktop/tropical-jaguar-paradise.png
 animals/phone/baby-elephant-waterfall.png
 animals/phone/majestic-white-tiger.png
 christmas-new-year/desktop/christmas-tree-golden-galaxy.png
